@@ -153,7 +153,8 @@ local STEPS = {
         "To retest it on the new version: |cffffd100Try it|r on its row (or /amend try <id>), then /reload.",
         "It runs on that version: |cff80ff80applied|r means it fits again. Check the fix still does its job; if not, "
             .. "switch it off and /reload.",
-        "To make it last, add the version to its versions in Edit (or ask Claude Code to check the fix and do it).",
+        "It works? |cffffd100Keep it|r (same spot, or /amend keep <id>) writes the version into the fix, so it's an "
+            .. "ordinary applied fix again and copies you share carry it.",
     } },
     { "share", function() HideFrames(); ns.OpenExport(ns.demo.snippets[3]); return rawget(_G, "AddonMenderExport") end, {
         "Two ways to share a fix. Export copies it as a string to paste anywhere: Discord, a forum, a mail.",

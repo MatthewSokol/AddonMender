@@ -50,8 +50,9 @@ Good requests say:
    say **no longer fits** instead of running. `/amend fakever <Addon> clear` undoes it.
 
 When the addon updates and your fix says **no longer fits**, you can retest it right away: **Try it** on its row
-in `/amend` (or `/amend try <id>`), `/reload`, and check it still does its job. To make it last, ask Claude to
-check the fix against the new version; if it still works, Claude adds the version to `versions`; if the addon fixed the problem itself, the fix should
+in `/amend` (or `/amend try <id>`), `/reload`, and check it still does its job. If it does, **Keep it** (same
+spot, or `/amend keep <id>`) writes the version into the fix. Or ask Claude to check the fix against the new
+version first; if it still works, Claude adds the version to `versions`; if the addon fixed the problem itself, the fix should
 report **not needed**, and you can delete it.
 
 ## 5. CLAUDE.md for your fixes folder

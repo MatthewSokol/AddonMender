@@ -35,7 +35,7 @@ run, saved, sent or received; settings refuse changes (`ns.DemoRefuses`). `/amen
 | Step | Shows | Screenshot |
 |---|---|---|
 | fixes | settings page: snippets grouped by addon, one "no longer fits" | settings.jpg |
-| retest | settings page: Try it on the no-longer-fits row | (none) |
+| retest | settings page: Try it on the no-longer-fits row, then Keep it | (none) |
 | share | export string window; Share / Share all menu targets and who can receive | (none) |
 | import | import prompt for a new snippet: code, sender, fingerprint, scan, Save only / Save and enable | import.jpg |
 | update | replace prompt: line diff, lost-edits warning, Replace only / Replace and enable / Keep mine | update.jpg |
