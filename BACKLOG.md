@@ -16,5 +16,5 @@ Levels: P0 fire, P1 blocker, P2 this cycle, P3 nice to have, P4 if it fits, P5+ 
 
 ## Other
 
-7. P3 Settings screenshot retake: shows Share, Share all, Try it and the new setting (next sitting).
+7. P3 update.png retake: "Replace and enable" overflowed its button (fixed in code); retake at the next sitting.
 8. P3 Scan: also list which addons' globals a fix touches besides its target.
