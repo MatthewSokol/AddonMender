@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: Addon Mender
+## Notes: Runs small fixes for other addons after they load, so their updates can't wipe them, and warns when a fix no longer fits. Write, share and import fixes as snippets.
+## Author: ViperXpyro
+## Version: @project-version@
+## SavedVariables: AddonMenderDB
+## X-License: MIT
+
+Core.lua
+Snippets.lua
+Share.lua
+Prompt.lua
+Editor.lua
+Options.lua
+Slash.lua
