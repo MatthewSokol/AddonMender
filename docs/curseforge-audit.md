@@ -23,4 +23,4 @@ Every change made on CurseForge's author pages through the browser (wow-mod-seo,
   - 3.1 v1.0.0 tag (05e1001): the Release workflow uploaded AddonMender-1.0.0.zip as **release**, file id
     10515091, game version 1.60.1; GitHub release v1.0.0. (First tag push failed before upload: package.ps1
     exited 1 when no previous tag existed; fixed, tag moved, nothing had been uploaded.)
-- Validation: (to come)
+- Validation: https://claude.ai/artifact/Nb68nhi2qP6oB7QWBraV4K (waiting for moderator approval, then the user checks in incognito)
