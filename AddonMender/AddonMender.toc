@@ -11,5 +11,9 @@ Snippets.lua
 Share.lua
 Prompt.lua
 Editor.lua
+Demo.lua
+#@do-not-package@
+DemoShots.lua
+#@end-do-not-package@
 Options.lua
 Slash.lua

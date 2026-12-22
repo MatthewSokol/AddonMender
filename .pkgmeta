@@ -1,0 +1,6 @@
+package-as: AddonMender
+ignore:
+  - tools
+  - .devroutine
+  - CLAUDE.md
+  - AddonMender/DemoShots.lua
