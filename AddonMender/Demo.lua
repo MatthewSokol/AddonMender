@@ -1,0 +1,229 @@
+-- The demo tour: /amend demo stages made-up fixes and snippets in the real frames and walks through each feature.
+-- It works on in-memory copies only (ns.demo): nothing is saved, run, sent or received while it's on, and the
+-- settings refuse changes (ns.DemoRefuses). /amend demo off, /reload or logging out end it.
+local _, ns = ...
+
+-- Made-up but realistic: fixes a player could really write, for real addons. Never run.
+local CODE_TARGET = [[
+-- AutoBar's poison buttons use the poison with no weapon chosen, so it never lands.
+-- Mark both poison categories weapon-targeted: left-click main hand, right-click off hand.
+AddonMender.AddFix({
+    versions = { "1.60.1.*" },
+    fits = function()
+        return type(AutoBar) == "table" and type(AutoBar.Initialize) == "function"
+    end,
+    apply = function()
+        hooksecurefunc(AutoBar, "Initialize", function()
+            for _, key in ipairs({ "Muffin.Poison.Lethal", "Muffin.Poison.Nonlethal" }) do
+                AutoBarCategoryList[key]:SetTargeted("WEAPON")
+            end
+        end)
+        return "applied"
+    end,
+})
+]]
+local CODE_GRAPH = [[
+-- AuctionDB: Alt-clicking an item opens its price graph. Keep the graph for /ahdb graph only.
+AddonMender.AddFix({
+    versions = { "v2.8.*" },
+    fits = function() return type(AuctionDB) == "table" and type(AuctionDB.ShowItem) == "function" end,
+    apply = function()
+        local show = AuctionDB.ShowItem
+        AuctionDB.ShowItem = function(self, ...)
+            if IsAltKeyDown() then return end
+            return show(self, ...)
+        end
+        return "applied"
+    end,
+})
+]]
+local CODE_MECH = [[
+-- Mechanic opens its window at every login. Close it then; /mech still opens it.
+AddonMender.AddFix({
+    versions = { "1.4.*" },
+    fits = function() return LibStub("AceAddon-3.0"):GetAddon("Mechanic", true) ~= nil end,
+    apply = function()
+        local M = LibStub("AceAddon-3.0"):GetAddon("Mechanic")
+        hooksecurefunc(M, "OnEnable", function() if M.frame then M.frame:Hide() end end)
+        return "applied"
+    end,
+})
+]]
+local CODE_ITEMS = CODE_TARGET:gsub("1%.60%.1%.%*", "1.60.1.04")
+
+local function Snip(id, target, title, code, enabled, from)
+    return { id = id, target = target, title = title, code = code, enabled = enabled, hash = ns.Hash(code),
+        origin = from and { from = from, hash = ns.Hash(code) } or nil }
+end
+local function Fix(id, target, title, status, version, why)
+    return { id = id, target = target, title = title, status = status, version = version, why = why,
+        source = "snippet", ran = true }
+end
+
+local function Stage()
+    local edited = Snip("autobar-poison-target", "AutoBar", "Poisons on weapons", CODE_TARGET, true, "a guildmate")
+    edited.code = edited.code .. "-- my note: test on the off hand too\n"
+    edited.hash = ns.Hash(edited.code)
+    return {
+        snippets = {
+            edited,
+            Snip("autobar-poison-items", "AutoBar", "Classic poisons on the poison buttons", CODE_ITEMS, true),
+            Snip("auctiondb-graph-click", "AuctionDB", "No graph on Alt-click", CODE_GRAPH, true),
+            Snip("mechanic-login-closed", "Mechanic", "Window closed at login", CODE_MECH, false),
+        },
+        fixes = {
+            Fix("autobar-poison-target", "AutoBar", "Poisons on weapons", "applied", "1.60.1.04",
+                "left-click: main hand, right-click: off hand"),
+            Fix("autobar-poison-items", "AutoBar", "Classic poisons on the poison buttons", "nofit", "1.61.0",
+                "AutoBar 1.61.0 isn't a version this fix was tested on (1.60.1.04); not applied"),
+            Fix("auctiondb-graph-click", "AuctionDB", "No graph on Alt-click", "applied", "v2.8.3",
+                "Alt-click no longer opens the graph"),
+        },
+    }
+end
+
+-- A snippet someone sends: new (not in the list), and an update of one you have.
+local function Incoming()
+    return { id = "bagnon-sort-off", target = "Bagnon", title = "No sort on bag open", code = [[
+-- Bagnon sorts the bags each time they open. Turn that off, keep the sort button.
+AddonMender.AddFix({
+    versions = { "10.2.*" },
+    fits = function() return type(Bagnon) == "table" and type(Bagnon.Sorting) == "table" end,
+    apply = function()
+        Bagnon.Sorting.Start = function() end
+        return "applied"
+    end,
+})
+]] }
+end
+local function Update()
+    return { id = "autobar-poison-target", target = "AutoBar", title = "Poisons on weapons",
+        code = CODE_TARGET:gsub('"1%.60%.1%.%*"', '"1.60.1.*", "1.61.*"') }
+end
+
+-- The tour panel: the step's lines, Back / Next / End tour and the count, beside the frame the step shows.
+local panel
+local function Panel()
+    if panel then return panel end
+    panel = CreateFrame("Frame", "AddonMenderTour", UIParent, "BasicFrameTemplateWithInset")
+    panel:SetSize(300, 170)
+    panel:SetFrameStrata("FULLSCREEN_DIALOG")
+    panel:SetMovable(true)
+    panel:EnableMouse(true)
+    panel:RegisterForDrag("LeftButton")
+    panel:SetScript("OnDragStart", panel.StartMoving)
+    panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
+    panel.TitleText = rawget(panel, "TitleText") or panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    panel.TitleText:SetText("Addon Mender tour")
+    panel.text = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    panel.text:SetPoint("TOPLEFT", 12, -30)
+    panel.text:SetWidth(276)
+    panel.text:SetJustifyH("LEFT")
+    panel.count = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    panel.count:SetPoint("BOTTOMRIGHT", -12, 40)
+    local x = 10
+    for _, b in ipairs({ { "Back", function() ns.Demo("back") end }, { "Next", function() ns.Demo("next") end },
+        { "End tour", function() ns.Demo("off") end } }) do
+        local btn = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+        btn:SetSize(90, 22)
+        btn:SetPoint("BOTTOMLEFT", x, 10)
+        btn:SetText(b[1])
+        btn:SetScript("OnClick", b[2])
+        x = x + 94
+    end
+    panel:SetScript("OnHide", function() if ns.demo and not ns.demo.ending then ns.Demo("off") end end)
+    return panel
+end
+
+local function HideFrames()
+    for _, name in ipairs({ "AddonMenderImport", "AddonMenderEditor", "AddonMenderExport", "AddonMenderImportBox" }) do
+        local f = rawget(_G, name)
+        if f then f:Hide() end
+    end
+end
+
+-- Each step: its scenario name, what it opens (returns the frame to sit beside, or nil), and its lines.
+local STEPS = {
+    { "fixes", function() if ns.OpenOptions() then return rawget(_G, "SettingsPanel") end end, {
+        "Your fixes, grouped by the addon they fix, each switched on or off on its own.",
+        "AutoBar updated to 1.61.0, which the poison-items fix wasn't tested on: it shows |cffff8040no longer fits|r "
+            .. "and isn't applied, so nothing breaks quietly.",
+    } },
+    { "share", function() HideFrames(); ns.OpenExport(ns.demo.snippets[3]); return rawget(_G, "AddonMenderExport") end, {
+        "Share a fix: Export copies it as a string for Discord or a forum.",
+        "Or send it in game: /amend share <id> party, raid, guild or whisper <name>. (Not in the demo.)",
+    } },
+    { "import", function() HideFrames(); ns.ShowImport(Incoming(), "a guildmate"); return rawget(_G, "AddonMenderImport") end, {
+        "A fix someone sent you. Nothing runs by itself: you see all its code, who sent it and its fingerprint.",
+        "Save only keeps it switched off; Save and enable turns it on.",
+    } },
+    { "update", function() HideFrames(); ns.ShowImport(Update(), "a guildmate"); return rawget(_G, "AddonMenderImport") end, {
+        "A new copy of a fix you have: you see what changed, line by line (green added, red removed).",
+        "You edited yours, so it warns you'd lose your edits. Keep mine changes nothing.",
+    } },
+    { "write", function() HideFrames(); ns.OpenEditor(ns.demo.snippets[4]); return rawget(_G, "AddonMenderEditor") end, {
+        "Write your own: a few lines of Lua that hook the addon after it loads. List the versions you tested.",
+        "When the addon fixes it itself, the fix says |cff80ff80not needed|r, so you know it can go.",
+    } },
+    { "start", function() HideFrames(); ns.Status(); return nil end, {
+        "That's the tour. Start with /amend new to write a fix, or /amend import to paste one.",
+        "/amend status lists every fix; /amend demo replays this tour.",
+    } },
+}
+
+local function Show(i)
+    local step = STEPS[i]
+    ns.demo.step = i
+    local ok, anchor = pcall(step[2])
+    if not ok then ns.Warn("demo: " .. tostring(anchor)); anchor = nil end
+    local p = Panel()
+    p:ClearAllPoints()
+    if anchor then p:SetPoint("TOPLEFT", anchor, "TOPRIGHT", 8, 0) else p:SetPoint("TOP", UIParent, "TOP", 0, -120) end
+    p.text:SetText(table.concat(step[3], "\n\n"))
+    p.count:SetText(("%d/%d"):format(i, #STEPS))
+    p:Show()
+    for _, line in ipairs(step[3]) do ns.Print(line) end -- tour lines always print, whatever the logging setting
+    if ns.RefreshOptions then ns.RefreshOptions() end
+end
+
+function ns.Demo(arg)
+    arg = (arg or ""):lower()
+    if arg == "off" then
+        if not ns.demo then ns.Print("the tour isn't running."); return end
+        ns.demo.ending = true
+        HideFrames()
+        if panel then panel:Hide() end
+        ns.demo = nil
+        ns.UpdateMarkers()
+        if ns.RefreshOptions then ns.RefreshOptions() end
+        ns.Print("tour ended: your own fixes are back.")
+        return
+    end
+    if arg == "shots" then
+        if not ns.ShotsAllowed then ns.Print("Unknown demo step 'shots'."); return end
+        ns.demoShots = not ns.demoShots
+        ns.UpdateMarkers()
+        ns.Print("screenshot mode " .. (ns.demoShots and "on: DEMO markers hidden" or "off"))
+        return
+    end
+    if not ns.demo then
+        ns.demo = Stage()
+        ns.UpdateMarkers()
+    end
+    local i = ns.demo.step or 0
+    if arg == "" then i = 1
+    elseif arg == "next" then i = math.min(i + 1, #STEPS)
+    elseif arg == "back" then i = math.max(i - 1, 1)
+    elseif arg == "list" then
+        local names = {}
+        for k, s in ipairs(STEPS) do names[k] = s[1] end
+        ns.Print("demo steps: " .. table.concat(names, ", ") .. ". /amend demo <step>, next, back, off.")
+        return
+    else
+        i = nil
+        for k, s in ipairs(STEPS) do if s[1] == arg then i = k end end
+        if not i then ns.Print(("Unknown demo step '%s': /amend demo list."):format(arg:gsub("|", "||"))); return end
+    end
+    Show(i)
+end
+ns.DEMO_STEPS = STEPS
