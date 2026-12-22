@@ -1,0 +1,24 @@
+# Addon Mender
+
+WoW **Forever** addon (interface 16001), meant to go public (MIT): it runs small fixes for other people's
+addons at runtime, after the target loads, and warns when a fix no longer fits the target's version. It ships
+**no fixes**. Fixes come as **snippets** (Lua kept in `AddonMenderDB.snippets`, one per fix, grouped by the
+addon they fix, shared in game or as `AMEND1:` strings) or from fix packs (addons calling `AddonMender.AddFix`).
+The addon lives in `AddonMender/`. The user's own fixes live as snippets in the private repo `Patchwork`
+(`snippets/`), not here.
+
+## Workflow
+
+Follow the `wow-mod-dev` skill after every edit. Debug: `/amend status`, `/amend test` (self-tests),
+`/amend fakever <addon> <version>|clear`; chat logging `/amend log off|basic|verbose` (default off).
+
+- Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill. Versions come from the tag; changes go
+  under `## [Unreleased]` in `CHANGELOG.md`.
+- The API (`API.md`) is public: change it only compatibly, or bump `AddonMender.API_VERSION`.
+- **Sharing safety is the product.** Nothing received runs by itself: the import prompt shows the code first
+  (Save only / Save and enable / Cancel; Replace only / Replace and enable / Keep mine for a changed copy, with
+  a line diff and a lost-edits warning). Never add auto-run, auto-update or unasked sending.
+- Offline tests: `node tools/harness.js tools/smoke-*.lua` (fengari, 32-bit integers; `cd tools && npm install`).
+- No character, player, guild or realm names anywhere in the repo, screenshots or listing. A snippet's
+  sender name stays only in the player's own SavedVariables. Author: ViperXpyro (the user's public handle).
+- Still to do before go-live: demo tour, welcome / What's new popups, listing (plan in the session notes).
