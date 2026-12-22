@@ -21,4 +21,19 @@ Follow the `wow-mod-dev` skill after every edit. Debug: `/amend status`, `/amend
 - Offline tests: `node tools/harness.js tools/smoke-*.lua` (fengari, 32-bit integers; `cd tools && npm install`).
 - No character, player, guild or realm names anywhere in the repo, screenshots or listing. A snippet's
   sender name stays only in the player's own SavedVariables. Author: ViperXpyro (the user's public handle).
-- Still to do before go-live: demo tour, welcome / What's new popups, listing (plan in the session notes).
+- Still to do before go-live: welcome / What's new popups, listing (plan in the session notes).
+
+## Demo
+
+`/amend demo` (Demo.lua): made-up snippets and fixes in the real frames via `ns.Snippets()` / `ns.Fixes()`; never
+run, saved, sent or received; settings refuse changes (`ns.DemoRefuses`). `/amend demo shots` (DemoShots.lua,
+`#@do-not-package@`, .pkgmeta ignore) hides the DEMO markers for screenshots.
+
+| Step | Shows | Screenshot |
+|---|---|---|
+| fixes | settings page: snippets grouped by addon, one "no longer fits" | settings.jpg |
+| share | export string window | (none) |
+| import | import prompt for a new snippet: code, sender, fingerprint, Save only / Save and enable | import.jpg |
+| update | replace prompt: line diff, lost-edits warning, Replace only / Replace and enable / Keep mine | update.jpg |
+| write | snippet editor | editor.jpg |
+| start | status lines in chat, how to start | (none) |

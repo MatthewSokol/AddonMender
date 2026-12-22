@@ -16,6 +16,8 @@ something. When the addon fixes the problem itself, the fix says "not needed", s
 
 A snippet is code that runs as part of your UI. Only enable code you've read or that comes from someone you trust.
 
+New here? Type `/amend demo` for a two-minute tour with made-up fixes (nothing is saved or run).
+
 ## How it differs from Patchwerk Forever
 
 Patchwerk Forever is a family of one author's tools and fixes. Addon Mender is a small, neutral engine for
@@ -23,7 +25,7 @@ anyone's fixes: it applies them, checks each against the target's version and ho
 
 ## Commands
 
-`/amend` (settings), `/amend status`, `/amend test`, `/amend new`, `/amend edit <id>`, `/amend import`,
+`/amend` (settings), `/amend demo`, `/amend status`, `/amend test`, `/amend new`, `/amend edit <id>`, `/amend import`,
 `/amend export <id>`, `/amend share <id> party|raid|guild|whisper <name>`, `/amend on|off <id>`,
 `/amend receive off|trusted|anyone`, `/amend log off|basic|verbose`, `/amend help`.
 

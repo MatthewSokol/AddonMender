@@ -2,17 +2,37 @@
   "$doc": "dev-routine pipeline. Public addon (MIT), packaged by the BigWigs packager when published. Placeholders: {skill} {skills} {root} {version} {out}.",
   "type": "wow-addon",
   "mode": "github",
-  "tags": { "candidate": "candidate/v{version}", "pushCandidate": false, "release": "v{version}" },
+  "tags": {
+    "candidate": "candidate/v{version}",
+    "pushCandidate": false,
+    "release": "v{version}"
+  },
   "versionFiles": [],
   "stages": {
     "setup": [],
-    "check": ["node \"{skills}/wow-mod-dev/scripts/check-brackets.js\" AddonMender"],
-    "test": ["node tools/check-toc.js AddonMender", "node tools/harness.js tools/smoke-snippets.lua tools/smoke-snippet-late.lua tools/smoke-share.lua tools/smoke-editor.lua"],
-    "tryout": ["node \"{skills}/wow-mod-dev/scripts/install.js\" --flavor _forever_ AddonMender"],
-    "verify": ["node \"{skills}/wow-mod-dev/scripts/install.js\" --verify --flavor _forever_ AddonMender"],
-    "changeTests": ["node tools/harness.js tools/smoke-snippets.lua tools/smoke-snippet-late.lua tools/smoke-share.lua tools/smoke-editor.lua"]
+    "check": [
+      "node \"{skills}/wow-mod-dev/scripts/check-brackets.js\" AddonMender"
+    ],
+    "test": [
+      "node tools/check-toc.js AddonMender",
+      "node tools/harness.js tools/smoke-snippets.lua tools/smoke-snippet-late.lua tools/smoke-share.lua tools/smoke-editor.lua tools/smoke-demo.lua"
+    ],
+    "tryout": [
+      "node \"{skills}/wow-mod-dev/scripts/install.js\" --flavor _forever_ AddonMender"
+    ],
+    "verify": [
+      "node \"{skills}/wow-mod-dev/scripts/install.js\" --verify --flavor _forever_ AddonMender"
+    ],
+    "changeTests": [
+      "node tools/harness.js tools/smoke-snippets.lua tools/smoke-snippet-late.lua tools/smoke-share.lua tools/smoke-editor.lua tools/smoke-demo.lua"
+    ]
   },
   "artifacts": [],
   "deploy": [],
-  "intake": [{ "name": "Backlog", "kind": "backlog" }]
+  "intake": [
+    {
+      "name": "Backlog",
+      "kind": "backlog"
+    }
+  ]
 }

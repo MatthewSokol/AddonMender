@@ -8,4 +8,5 @@
 - Sharing: send a snippet to your party, raid, guild or a friend, or copy it as a string. Nothing received runs
   by itself: you see the code first, then Save only or Save and enable. A changed copy shows what changed and
   warns if you'd lose your own edits.
+- Demo tour: `/amend demo` shows every feature with made-up fixes; nothing is saved, run or sent.
 - "Receive shared fixes" setting: off, friends/guild/group (default) or anyone.
