@@ -167,9 +167,13 @@ ShowAt = function(k)
         function() SaveRest(false) end,
         function() SaveRest(true) end,
     }
+    local w, step = batch and 112 or 170, batch and 118 or 196 -- three buttons get room for "Replace and enable"
     for i, b in ipairs(prompt.buttons) do
         b:SetText(labels[i])
         b:SetShown(i <= 3 or batch)
+        b:SetWidth(w)
+        b:ClearAllPoints()
+        b:SetPoint("BOTTOMLEFT", 14 + (i - 1) * step, 14)
         b:SetScript("OnClick", actions[i])
     end
     prompt:Show()
