@@ -136,6 +136,7 @@ loader:SetScript("OnEvent", function(self, event, name)
         return
     end
     if name == ADDON_NAME then
+        ns.freshInstall = AddonMenderDB == nil -- no saved data at all: the welcome popup
         AddonMenderDB = AddonMenderDB or {}
         local db = AddonMenderDB
         db.fakeVersion = type(db.fakeVersion) == "table" and db.fakeVersion or {}

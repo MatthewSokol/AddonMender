@@ -84,6 +84,7 @@ end
 local function Help()
     Print("commands (/addonmender or /amend; /amend alone opens the settings):")
     print("  /amend demo  - a short tour of every feature, with made-up fixes (nothing is saved)")
+    print("  /amend whatsnew  - what's new in this version (also /amend welcome)")
     print("  /amend status  - every fix and snippet, and what happened to it (also /amend list)")
     print("  /amend test  - self-tests: each applied fix checks its effect is there")
     print("  /amend new  - write a new snippet; /amend edit <id> - edit one")
@@ -119,6 +120,9 @@ SlashCmdList.ADDONMENDER = function(msg)
             Print(("%s: switched %s%s."):format(Esc(s.title), cmd, cmd == "off" and " (fully undone after /reload)" or ""))
         end
     elseif cmd == "demo" then ns.Demo(arg)
+    elseif cmd == "whatsnew" or cmd == "welcome" then
+        local kind, list = ns.PopupKind(cmd == "welcome", "0.0.0")
+        ns.ShowPopup(kind or "welcome", list)
     elseif cmd == "import" then ns.OpenImportBox()
     elseif cmd == "share" then Share(arg)
     elseif cmd == "receive" then

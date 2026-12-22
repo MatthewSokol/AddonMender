@@ -12,6 +12,7 @@ Share.lua
 Prompt.lua
 Editor.lua
 Demo.lua
+WhatsNew.lua
 #@do-not-package@
 DemoShots.lua
 #@end-do-not-package@
