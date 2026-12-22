@@ -37,6 +37,7 @@ local function TextArea(parent, top, bottom)
     scroll:SetPoint("BOTTOMRIGHT", -32, bottom)
     local box = CreateFrame("EditBox", nil, scroll)
     box:SetMultiLine(true)
+    box:SetMaxLetters(0) -- no limit: a shared snippet string can be several thousand characters
     box:SetFontObject(ChatFontNormal)
     box:SetWidth(parent:GetWidth() - 50)
     box:SetAutoFocus(false)
