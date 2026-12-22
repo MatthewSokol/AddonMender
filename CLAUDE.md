@@ -24,7 +24,9 @@ Follow the `wow-mod-dev` skill after every edit. Debug: `/amend status`, `/amend
 - **Snippets are meant to be written with Claude Code:** `docs/WRITING-SNIPPETS.md` is the guide, with the
   `CLAUDE.md` players put in their fixes folder. Keep it in step with API.md and the commands.
 - Popups: `WhatsNew.lua` (add a version's highlights when its candidate is made).
-- Still to do before go-live: listing, public repo, CurseForge project (plan in the session notes).
+- Live: public repo, CurseForge project 1893264 (`addon-mender`). Releases go out by pushing a `vX.Y.Z` tag
+  (Release workflow; release type from the `CF_RELEASE_TYPE` repo variable). Every CurseForge page change goes
+  through `docs/curseforge-audit.md`.
 
 ## Demo
 
