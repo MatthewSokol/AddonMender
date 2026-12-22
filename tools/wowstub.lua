@@ -22,7 +22,15 @@ local function stub(name)
       if k == "GetText" then return rawget(t, "__text") end
       if k == "GetWidth" or k == "GetHeight" then return 400 end
       if k == "Show" then rawset(t, "__shown", true); return end
-      if k == "Hide" then rawset(t, "__shown", false); return end
+      if k == "Hide" then
+        local was = rawget(t, "__shown"); rawset(t, "__shown", false)
+        local h = rawget(t, "__s_OnHide"); if was and h then h(t) end
+        return
+      end
+      if k == "SetShown" then
+        if a[1] then self:Show() else self:Hide() end
+        return
+      end
       if k == "IsShown" then return rawget(t, "__shown") or false end
       if k == "SetScript" then rawset(t, "__s_" .. a[1], a[2]); return end
       if k == "RegisterEvent" then
@@ -82,7 +90,16 @@ loadstring = function(src, name) return load(src, name) end
 NOW = 1000000
 time = function() return NOW end
 ME = "Tester"
-UnitName = function() return ME end
+UnitName = function(u) if u == "target" then return TARGET end return ME end
+TARGET, IN_GROUP, IN_RAID, IN_GUILD = nil, false, false, false
+UnitIsPlayer = function(u) return u == "target" and TARGET ~= nil end
+UnitIsUnit = function(a, b) return a == b end
+UnitIsFriend = function() return true end
+IsInGroup = function() return IN_GROUP end
+IsInRaid = function() return IN_RAID end
+IsInGuild = function() return IN_GUILD end
+strtrim = strtrim or function(x) return (x:gsub("^%s+", ""):gsub("%s+$", "")) end
+ToggleDropDownMenu = function(_, _, menu) MENU_OPENED = menu end
 FRIENDS = {}
 C_FriendList = { IsFriend = function(n) return FRIENDS[n] or false end }
 SENT = {}
@@ -94,9 +111,14 @@ StaticPopup_Show = function(which, a, b, data) POPUP = { which = which, data = d
 
 META = { AddonMender = { Version = "v1.0.0-1-gabc1234" } }
 LOADED = { AddonMender = true }
+INSTALLED = {}
 C_AddOns = {
   GetAddOnMetadata = function(addon, key) return META[addon] and META[addon][key] end,
   IsAddOnLoaded = function(addon) return LOADED[addon] or false end,
+  GetAddOnInfo = function(addon)
+    if LOADED[addon] or INSTALLED[addon] then return addon, addon, "", true, nil end
+    return nil, nil, nil, false, "MISSING"
+  end,
 }
 
 function LOAD_ADDON()
