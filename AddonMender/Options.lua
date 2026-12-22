@@ -43,7 +43,7 @@ local function Dropdown(name, label, anchor, y, width, choices, get, set)
             local info = UIDropDownMenu_CreateInfo()
             info.text, info.checked = c[2], get() == c[1]
             info.tooltipTitle, info.tooltipText, info.tooltipOnButton = c[2], c[3], true
-            info.func = function() set(c[1]); ns.RefreshOptions() end
+            info.func = function() if not ns.DemoRefuses() then set(c[1]) end ns.RefreshOptions() end
             UIDropDownMenu_AddButton(info)
         end
     end)
@@ -52,7 +52,7 @@ local function Dropdown(name, label, anchor, y, width, choices, get, set)
 end
 
 local function FixOf(id)
-    for _, f in ipairs(ns.fixes) do if f.id == id then return f end end
+    for _, f in ipairs(ns.Fixes()) do if f.id == id then return f end end
 end
 local function StatusText(fix)
     if not fix then return "|cffaaaaaa" .. "not run yet|r" end
@@ -107,7 +107,7 @@ function ns.RefreshOptions()
         for _, s in ipairs(ns.SnippetsFor(t)) do entries[#entries + 1] = { snippet = s } end
     end
     local packs = {}
-    for _, f in ipairs(ns.fixes) do if f.source ~= "snippet" then packs[#packs + 1] = f end end
+    for _, f in ipairs(ns.Fixes()) do if f.source ~= "snippet" then packs[#packs + 1] = f end end
     if #packs > 0 then
         entries[#entries + 1] = { head = "From fix packs" }
         for _, f in ipairs(packs) do entries[#entries + 1] = { fix = f } end
@@ -147,6 +147,7 @@ end
 local function Build()
     panel = CreateFrame("Frame")
     panel.name = "Addon Mender"
+    ns.Marker(panel)
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
     title:SetText("Addon Mender")

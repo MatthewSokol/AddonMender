@@ -5,18 +5,19 @@ local Print = ns.Print
 local function Esc(t) return (tostring(t):gsub("|", "||")) end
 
 function ns.Status()
-    if #ns.fixes == 0 and #ns.Snippets() == 0 then
+    local fixes = ns.Fixes()
+    if #fixes == 0 and #ns.Snippets() == 0 then
         Print("no fixes yet. Add a snippet in /amend settings, or install a fix pack.")
         return
     end
-    Print(("%d fix(es):"):format(#ns.fixes))
-    for _, fix in ipairs(ns.fixes) do
+    Print(("%d fix(es):"):format(#fixes))
+    for _, fix in ipairs(fixes) do
         local color = ns.WARN[fix.status] and "|cffff8040" or (fix.status == "applied" and "|cff80ff80" or "|cffaaaaaa")
         print("  " .. color .. Esc(ns.Line(fix)) .. "|r" .. (fix.source == "snippet" and " |cff888888(snippet)|r" or ""))
     end
     for _, s in ipairs(ns.Snippets()) do
         local known = false
-        for _, f in ipairs(ns.fixes) do if f.id == s.id then known = true end end
+        for _, f in ipairs(fixes) do if f.id == s.id then known = true end end
         if not known then
             print(("  |cffaaaaaa%s (%s): %s|r |cff888888(snippet)|r"):format(Esc(s.title), Esc(s.target),
                 not s.enabled and "switched off" or (ns.snippetProblem[s.id] and ("|cffff8040" .. Esc(ns.snippetProblem[s.id]) .. "|r")
@@ -29,7 +30,7 @@ end
 function ns.SelfTest()
     local pass, fail, skip, results = 0, 0, 0, {}
     Print("self-tests:")
-    for _, fix in ipairs(ns.fixes) do
+    for _, fix in ipairs(ns.Fixes()) do
         local ok, msg
         if fix.status == "notloaded" or fix.status == "off" then
             ok, msg = nil, "skipped: " .. (fix.why or "")
@@ -46,12 +47,13 @@ function ns.SelfTest()
         local tag = ok == nil and "|cffaaaaaaSKIP|r" or (ok and "|cff80ff80PASS|r" or "|cffff4040FAIL|r")
         print(("  %s %s: %s"):format(tag, Esc(fix.title), Esc(msg or "")))
     end
-    AddonMenderDB.lastTest = { build = ns.Version(), results = results }
+    if not ns.demo then AddonMenderDB.lastTest = { build = ns.Version(), results = results } end
     Print(("%d passed, %d failed, %d skipped."):format(pass, fail, skip))
     return fail == 0
 end
 
 local function FakeVersion(arg)
+    if ns.DemoRefuses() then return end
     local target, v = arg:match("^(%S+)%s*(.-)$")
     local fakes = AddonMenderDB.fakeVersion
     if not target then
@@ -81,6 +83,7 @@ end
 
 local function Help()
     Print("commands (/addonmender or /amend; /amend alone opens the settings):")
+    print("  /amend demo  - a short tour of every feature, with made-up fixes (nothing is saved)")
     print("  /amend status  - every fix and snippet, and what happened to it (also /amend list)")
     print("  /amend test  - self-tests: each applied fix checks its effect is there")
     print("  /amend new  - write a new snippet; /amend edit <id> - edit one")
@@ -115,16 +118,18 @@ SlashCmdList.ADDONMENDER = function(msg)
             ns.SetSnippetEnabled(s.id, cmd == "on")
             Print(("%s: switched %s%s."):format(Esc(s.title), cmd, cmd == "off" and " (fully undone after /reload)" or ""))
         end
+    elseif cmd == "demo" then ns.Demo(arg)
     elseif cmd == "import" then ns.OpenImportBox()
     elseif cmd == "share" then Share(arg)
     elseif cmd == "receive" then
         local v = arg:lower()
-        if v ~= "" then
+        if v ~= "" and not ns.DemoRefuses() then
             if v ~= "off" and v ~= "trusted" and v ~= "anyone" then Print("usage: /amend receive off || trusted || anyone"); return end
             AddonMenderDB.receive = v
         end
         Print("receive shared fixes: " .. ns.ReceiveMode() .. ".")
     elseif cmd == "log" then
+        if arg ~= "" and ns.DemoRefuses() then return end
         if arg ~= "" and not ns.SetChatLevel(arg:lower()) then Print("usage: /amend log off || basic || verbose"); return end
         Print("chat log: " .. ns.ChatLevel() .. ".")
     else

@@ -27,6 +27,7 @@ function ns.Hash(s)
 end
 
 function ns.Snippets()
+    if ns.demo then return ns.demo.snippets end -- the demo's in-memory copies
     AddonMenderDB.snippets = type(AddonMenderDB.snippets) == "table" and AddonMenderDB.snippets or {}
     return AddonMenderDB.snippets
 end
@@ -92,6 +93,7 @@ ns.snippetProblem = {} -- snippet id -> why it added no fix this session
 -- Runs the snippet's code if it's switched on, its target is loaded, and this code hasn't run this session.
 -- Its AddFix call registers the fix (marked source = "snippet"); the fix then runs at once.
 function ns.RunSnippet(s)
+    if ns.demo then return end -- demo snippets are never run
     local fixOf = function()
         for _, f in ipairs(ns.fixes) do if f.id == s.id then return f end end
     end

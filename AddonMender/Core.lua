@@ -150,3 +150,25 @@ loader:SetScript("OnEvent", function(self, event, name)
         end
     end
 end)
+
+-- The demo (Demo.lua) swaps in made-up fixes and snippets: everything that lists them reads through here.
+function ns.Fixes() return ns.demo and ns.demo.fixes or ns.fixes end
+-- Settings, sending and anything other players see refuse while the demo runs. Returns true if refused.
+function ns.DemoRefuses()
+    if not ns.demo then return false end
+    ns.Print("Not in demo mode: /amend demo off ends the tour.")
+    return true
+end
+
+-- DEMO markers: a red label on every Addon Mender frame while the demo runs (hidden by the dev-only shots mode).
+ns.markers = {}
+function ns.Marker(frame)
+    local m = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    m:SetPoint("TOPRIGHT", -30, -6)
+    m:SetText("|cffff3030DEMO|r")
+    m:SetShown(ns.demo ~= nil and not ns.demoShots)
+    ns.markers[#ns.markers + 1] = m
+end
+function ns.UpdateMarkers()
+    for _, m in ipairs(ns.markers) do m:SetShown(ns.demo ~= nil and not ns.demoShots) end
+end

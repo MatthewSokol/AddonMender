@@ -100,6 +100,7 @@ local CHUNK = 200
 local Send = C_ChatInfo and C_ChatInfo.SendAddonMessage or SendAddonMessage
 local nextId = 0
 function ns.SendSnippet(s, channel, target)
+    if ns.DemoRefuses() then return end
     local str = ns.Encode(s)
     local parts = math.ceil(#str / CHUNK)
     nextId = nextId + 1
@@ -129,7 +130,7 @@ local function Trusted(channel, sender)
 end
 local pending = {} -- sender .. msgid -> { parts = n, got = { [i] = chunk }, count }
 function ns.OnAddonMessage(prefix, text, channel, sender)
-    if prefix ~= PREFIX then return end
+    if prefix ~= PREFIX or ns.demo then return end
     local me = UnitName("player")
     if sender == me or (sender and sender:match("^([^%-]+)") == me) then return end -- our own, echoed back
     local mode = ns.ReceiveMode()
