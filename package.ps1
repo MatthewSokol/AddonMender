@@ -70,3 +70,5 @@ try {
 } finally { $zip.Dispose() }
 
 Write-Host "Built $zipPath ($($files.Count) files, version $tocVersion)"
+# A failed "previous release tag" lookup (none before the first release) leaves a non-zero $LASTEXITCODE; the zip is built.
+exit 0
