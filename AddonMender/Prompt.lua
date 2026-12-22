@@ -72,7 +72,7 @@ end
 local prompt
 local function Build()
     prompt = CreateFrame("Frame", "AddonMenderImport", UIParent, "BasicFrameTemplateWithInset")
-    prompt:SetSize(620, 460)
+    prompt:SetSize(620, 500)
     prompt:SetPoint("CENTER")
     prompt:SetFrameStrata("DIALOG")
     ns.Marker(prompt)
@@ -88,7 +88,7 @@ local function Build()
     prompt.head:SetWidth(590)
     prompt.head:SetJustifyH("LEFT")
     local scroll = CreateFrame("ScrollFrame", nil, prompt, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 14, -120)
+    scroll:SetPoint("TOPLEFT", prompt.head, "BOTTOMLEFT", 0, -10) -- below however many header lines there are
     scroll:SetPoint("BOTTOMRIGHT", -32, 48)
     prompt.code = CreateFrame("EditBox", nil, scroll)
     prompt.code:SetMultiLine(true)
