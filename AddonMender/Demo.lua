@@ -57,7 +57,7 @@ local function Snip(id, target, title, code, enabled, from)
 end
 local function Fix(id, target, title, status, version, why)
     return { id = id, target = target, title = title, status = status, version = version, why = why,
-        source = "snippet", ran = true }
+        source = "snippet", ran = true, versionMiss = status == "nofit" or nil }
 end
 
 local function Stage()
@@ -149,9 +149,18 @@ local STEPS = {
         "AutoBar updated to 1.61.0, which the poison-items fix wasn't tested on: it shows |cffff8040no longer fits|r "
             .. "and isn't applied, so nothing breaks quietly.",
     } },
+    { "retest", function() if ns.OpenOptions() then return rawget(_G, "SettingsPanel") end end, {
+        "To retest it on the new version: |cffffd100Try it|r on its row (or /amend try <id>), then /reload.",
+        "It runs on that version: |cff80ff80applied|r means it fits again. Check the fix still does its job; if not, "
+            .. "switch it off and /reload.",
+        "To make it last, add the version to its versions in Edit (or ask Claude Code to check the fix and do it).",
+    } },
     { "share", function() HideFrames(); ns.OpenExport(ns.demo.snippets[3]); return rawget(_G, "AddonMenderExport") end, {
-        "Share a fix: Export copies it as a string for Discord or a forum.",
-        "Or send it in game: /amend share <id> party, raid, guild or whisper <name>. (Not in the demo.)",
+        "Two ways to share a fix. Export copies it as a string to paste anywhere: Discord, a forum, a mail.",
+        "Or send it straight to players in game: /amend share <id> party, raid or guild, or /amend share <id> "
+            .. "whisper <name>. They need Addon Mender, and its Receive shared fixes setting decides who they take "
+            .. "fixes from. (Nothing is sent in the demo.)",
+        "Either way, they see the code before anything is saved: next step.",
     } },
     { "import", function() HideFrames(); ns.ShowImport(Incoming(), "a guildmate"); return rawget(_G, "AddonMenderImport") end, {
         "A fix someone sent you. Nothing runs by itself: you see all its code, who sent it and its fingerprint.",
@@ -180,6 +189,7 @@ local function Show(i)
     p:ClearAllPoints()
     if anchor then p:SetPoint("TOPLEFT", anchor, "TOPRIGHT", 8, 0) else p:SetPoint("TOP", UIParent, "TOP", 0, -120) end
     p.text:SetText(table.concat(step[3], "\n\n"))
+    p:SetHeight(math.max(170, (p.text:GetStringHeight() or 0) + 100)) -- room for the longer steps
     p.count:SetText(("%d/%d"):format(i, #STEPS))
     p:Show()
     for _, line in ipairs(step[3]) do ns.Print(line) end -- tour lines always print, whatever the logging setting

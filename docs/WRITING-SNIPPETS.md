@@ -49,8 +49,9 @@ Good requests say:
 5. To see what happens after the addon updates: `/amend fakever <Addon> 9.9.9`, `/reload`, and the fix should
    say **no longer fits** instead of running. `/amend fakever <Addon> clear` undoes it.
 
-When the addon updates and your fix says **no longer fits**, ask Claude to check the fix against the new version.
-If it still works, Claude adds the version to `versions`; if the addon fixed the problem itself, the fix should
+When the addon updates and your fix says **no longer fits**, you can retest it right away: **Try it** on its row
+in `/amend` (or `/amend try <id>`), `/reload`, and check it still does its job. To make it last, ask Claude to
+check the fix against the new version; if it still works, Claude adds the version to `versions`; if the addon fixed the problem itself, the fix should
 report **not needed**, and you can delete it.
 
 ## 5. CLAUDE.md for your fixes folder

@@ -8,13 +8,13 @@ EXPECT("tour starts", ns.demo and ns.demo.step == 1)
 EXPECT("tour lines print with logging off", SAID(said, "grouped by the addon they fix"))
 EXPECT("demo snippets listed", #ns.Snippets() == 4 and ns.Snippets() ~= real)
 EXPECT("demo fixes listed", #ns.Fixes() == 3 and ns.Fixes()[2].status == "nofit")
-EXPECT("tour panel shows 1/6", _G.AddonMenderTour:IsShown() and _G.AddonMenderTour.count.__text == "1/6")
-for _, step in ipairs({ "share", "import", "update", "write", "start" }) do
+EXPECT("tour panel shows 1/7", _G.AddonMenderTour:IsShown() and _G.AddonMenderTour.count.__text == "1/7")
+for _, step in ipairs({ "retest", "share", "import", "update", "write", "start" }) do
   said = SAY("demo next")
   EXPECT("step " .. step, ns.DEMO_STEPS[ns.demo.step][1] == step, ns.demo.step)
 end
 said = SAY("demo next")
-EXPECT("next stops at the last step", ns.demo.step == 6)
+EXPECT("next stops at the last step", ns.demo.step == 7)
 SAY("demo update")
 local head = ns.ImportSummary({ id = "autobar-poison-target", target = "AutoBar", title = "x",
   code = ns.Snippets()[1].code .. "x" }, "a guildmate")
@@ -50,3 +50,9 @@ EXPECT("real snippets back", ns.Snippets() == real and #real == 1 and real[1].id
 EXPECT("real fixes back", ns.Fixes() == ns.fixes and FIX(ns, "target-do").status == "applied")
 EXPECT("panel hidden", not _G.AddonMenderTour:IsShown())
 EXPECT("nothing new saved", AddonMenderDB.lastTest == nil and AddonMenderDB.fakeVersion.Target == nil)
+SAY("demo retest")
+EXPECT("retest step: Try it on the no-longer-fits row", SAID(CHAT, "Try it") and SAID(CHAT, "/amend try <id>"))
+SAY("demo share")
+EXPECT("share step: in game and who receives", SAID(CHAT, "whisper <name>") and SAID(CHAT, "Receive shared fixes"))
+SAY("try autobar-poison-items")
+EXPECT("try refused in the demo", SAID(CHAT, "demo"))

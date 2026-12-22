@@ -9,6 +9,7 @@
   by itself: you see the code first, then Save only or Save and enable. A changed copy shows what changed and
   warns if you'd lose your own edits.
 - Demo tour: `/amend demo` shows every feature with made-up fixes; nothing is saved, run or sent.
+- **Try it:** a fix that says "no longer fits" after its addon updated can be retested on the new version (`/amend try <id>`).
 - Welcome popup on a fresh install, What's new after an upgrade (`/amend whatsnew`), each with Take the tour.
 - Guide: writing fixes with Claude Code (`docs/WRITING-SNIPPETS.md`), with `tools/snippet-string.js` to make the
   paste-in string.
