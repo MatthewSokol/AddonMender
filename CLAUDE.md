@@ -21,7 +21,10 @@ Follow the `wow-mod-dev` skill after every edit. Debug: `/amend status`, `/amend
 - Offline tests: `node tools/harness.js tools/smoke-*.lua` (fengari, 32-bit integers; `cd tools && npm install`).
 - No character, player, guild or realm names anywhere in the repo, screenshots or listing. A snippet's
   sender name stays only in the player's own SavedVariables. Author: ViperXpyro (the user's public handle).
-- Still to do before go-live: welcome / What's new popups, listing (plan in the session notes).
+- **Snippets are meant to be written with Claude Code:** `docs/WRITING-SNIPPETS.md` is the guide, with the
+  `CLAUDE.md` players put in their fixes folder. Keep it in step with API.md and the commands.
+- Popups: `WhatsNew.lua` (add a version's highlights when its candidate is made).
+- Still to do before go-live: listing, public repo, CurseForge project (plan in the session notes).
 
 ## Demo
 

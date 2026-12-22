@@ -1,6 +1,18 @@
+# For the CurseForge / Wago (BigWigs) packager. The addon lives in the AddonMender/ subfolder;
+# move-folders makes it the zip's single top-level AddonMender/ folder.
 package-as: AddonMender
+
+move-folders:
+  AddonMender/AddonMender: AddonMender
+
 ignore:
   - tools
+  - dist
+  - docs
   - .devroutine
   - CLAUDE.md
   - AddonMender/DemoShots.lua
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

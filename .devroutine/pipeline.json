@@ -15,7 +15,8 @@
     ],
     "test": [
       "node tools/check-toc.js AddonMender",
-      "node tools/harness.js tools/smoke-snippets.lua tools/smoke-snippet-late.lua tools/smoke-share.lua tools/smoke-editor.lua tools/smoke-demo.lua"
+      "node tools/harness.js tools/smoke-snippets.lua tools/smoke-snippet-late.lua tools/smoke-share.lua tools/smoke-editor.lua tools/smoke-demo.lua tools/smoke-whatsnew.lua tools/smoke-whatsnew-combat.lua",
+      "node tools/check-string.js"
     ],
     "tryout": [
       "node \"{skills}/wow-mod-dev/scripts/install.js\" --flavor _forever_ AddonMender"
@@ -24,7 +25,7 @@
       "node \"{skills}/wow-mod-dev/scripts/install.js\" --verify --flavor _forever_ AddonMender"
     ],
     "changeTests": [
-      "node tools/harness.js tools/smoke-snippets.lua tools/smoke-snippet-late.lua tools/smoke-share.lua tools/smoke-editor.lua tools/smoke-demo.lua"
+      "node tools/harness.js tools/smoke-snippets.lua tools/smoke-snippet-late.lua tools/smoke-share.lua tools/smoke-editor.lua tools/smoke-demo.lua tools/smoke-whatsnew.lua tools/smoke-whatsnew-combat.lua"
     ]
   },
   "artifacts": [],
