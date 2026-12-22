@@ -18,3 +18,9 @@ Levels: P0 fire, P1 blocker, P2 this cycle, P3 nice to have, P4 if it fits, P5+ 
 
 7. P3 update.png retake: "Replace and enable" overflowed its button (fixed in code); retake at the next sitting.
 8. P3 Scan: also list which addons' globals a fix touches besides its target.
+9. P4 **Perf: a 305 ms frame charged to AddonMender** (once, 2026-12-21 16:27, LagLens snapshot #197; Perf Tuning's
+   plan). Suspect: the private snippet autobar-least-first (hook on AutoBarButton:SetupAttributes reading bag
+   tooltips per copy). Plan: time the hook with debugprofilestop and log calls over 20 ms; if it's the cause,
+   cache per item ID whether a Charges line was ever seen and memoize per bag slot until BAG_UPDATE_DELAYED.
+   Verify: craft and move bag items with AutoBar shown; no LagLens hitch charged to AddonMender, peak under
+   about 20 ms. Waits for the private snippets' new home (Patchwork is archived).
