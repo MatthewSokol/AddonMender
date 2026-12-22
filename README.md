@@ -1,0 +1,30 @@
+# Addon Mender
+
+Small fixes for the addons you use, for **World of Warcraft: Forever**, kept safe from their updates.
+
+An addon you love has a bug, or misses one thing you need. Addon Mender runs a small fix right after that addon
+loads, without touching its files, so updating the addon can't wipe your fix. When the addon updates to a version
+the fix wasn't tested on, the fix is **skipped and you're told** ("no longer fits"), instead of quietly breaking
+something. When the addon fixes the problem itself, the fix says "not needed", so you know it can go.
+
+- **Snippets:** write a fix in game (`/amend new`), one per fix, grouped by the addon it fixes. Switch each on or off.
+- **Share:** send a snippet to your party, raid, guild or a friend, or copy it as a string for Discord or a forum.
+- **Safe to receive:** nothing you're sent runs by itself. You see the full code, who sent it and its fingerprint,
+  then choose **Save only** or **Save and enable**. A new copy of one you have shows what changed, line by line,
+  and warns if you'd lose your own edits. You choose who may send you snippets: nobody, friends/guild/group, or anyone.
+- **Status and self-tests:** `/amend status`, `/amend test`.
+
+A snippet is code that runs as part of your UI. Only enable code you've read or that comes from someone you trust.
+
+## How it differs from Patchwerk Forever
+
+Patchwerk Forever is a family of one author's tools and fixes. Addon Mender is a small, neutral engine for
+anyone's fixes: it applies them, checks each against the target's version and hook points, and lets players share them.
+
+## Commands
+
+`/amend` (settings), `/amend status`, `/amend test`, `/amend new`, `/amend edit <id>`, `/amend import`,
+`/amend export <id>`, `/amend share <id> party|raid|guild|whisper <name>`, `/amend on|off <id>`,
+`/amend receive off|trusted|anyone`, `/amend log off|basic|verbose`, `/amend help`.
+
+For fix authors: [API.md](API.md). MIT License.

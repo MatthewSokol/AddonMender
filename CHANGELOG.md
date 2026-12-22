@@ -1,0 +1,11 @@
+# Changelog
+
+## [Unreleased]
+
+- First version: runs fixes for other addons after they load, with version and fit checks, status and
+  self-tests (`/amend status`, `/amend test`).
+- Snippets: write fixes in game (`/amend new`), one per fix, grouped by the addon they fix; switch each on or off.
+- Sharing: send a snippet to your party, raid, guild or a friend, or copy it as a string. Nothing received runs
+  by itself: you see the code first, then Save only or Save and enable. A changed copy shows what changed and
+  warns if you'd lose your own edits.
+- "Receive shared fixes" setting: off, friends/guild/group (default) or anyone.
