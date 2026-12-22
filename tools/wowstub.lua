@@ -1,7 +1,7 @@
 -- Minimal WoW Forever (16001) API stubs: enough to load Addon Mender, fire login and addon events, receive
 -- addon messages and run slash commands. Scripts set up META / LOADED, then call LOGIN().
 
-KNOWN_EVENTS = { ADDON_LOADED = true, PLAYER_LOGIN = true, PLAYER_ENTERING_WORLD = true, PLAYER_LOGOUT = true, CHAT_MSG_ADDON = true }
+KNOWN_EVENTS = { ADDON_LOADED = true, PLAYER_LOGIN = true, PLAYER_ENTERING_WORLD = true, PLAYER_LOGOUT = true, CHAT_MSG_ADDON = true, PLAYER_REGEN_ENABLED = true }
 
 CHAT = {}
 local realPrint = print
@@ -75,6 +75,8 @@ UIDropDownMenu_SetWidth, UIDropDownMenu_Initialize, UIDropDownMenu_SetText = fun
 UIDropDownMenu_CreateInfo, UIDropDownMenu_AddButton = function() return {} end, function() end
 
 UISpecialFrames, StaticPopupDialogs = {}, {}
+IN_COMBAT = false
+InCombatLockdown = function() return IN_COMBAT end
 tinsert = table.insert
 loadstring = function(src, name) return load(src, name) end
 NOW = 1000000
@@ -90,7 +92,7 @@ C_ChatInfo = {
 }
 StaticPopup_Show = function(which, a, b, data) POPUP = { which = which, data = data } end
 
-META = { AddonMender = { Version = "v0.1.0-1-gabc1234" } }
+META = { AddonMender = { Version = "v1.0.0-1-gabc1234" } }
 LOADED = { AddonMender = true }
 C_AddOns = {
   GetAddOnMetadata = function(addon, key) return META[addon] and META[addon][key] end,
