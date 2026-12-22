@@ -39,6 +39,7 @@ function ns.ImportSummary(s, from)
         "|cffff8040This is code that runs as part of your UI. Only enable code you've read or that comes from "
             .. "someone you trust.|r",
     }
+    lines[#lines + 1] = ns.ScanLine(s) -- reads the code only; a hint, not a guarantee
     local others = {}
     for _, o in ipairs(ns.SnippetsFor(s.target)) do
         if o.id ~= s.id then others[#others + 1] = Esc(o.title or o.id) end
@@ -99,32 +100,84 @@ local function Build()
     prompt.code:SetScript("OnTextChanged", function(e, user) if user then e:SetText(e.shown or "") end end) -- read-only
     scroll:SetScrollChild(prompt.code)
     prompt.buttons = {}
-    for i = 1, 3 do
+    for i = 1, 5 do
         local b = CreateFrame("Button", nil, prompt, "UIPanelButtonTemplate")
-        b:SetSize(160, 24)
-        b:SetPoint("BOTTOMLEFT", 14 + (i - 1) * 196, 14)
+        b:SetSize(112, 24)
+        b:SetPoint("BOTTOMLEFT", 14 + (i - 1) * 118, 14)
         prompt.buttons[i] = b
     end
-    tinsert(UISpecialFrames, "AddonMenderImport") -- Escape closes it (= cancel)
+    tinsert(UISpecialFrames, "AddonMenderImport") -- Escape closes it: skips this one and the rest
+    prompt:SetScript("OnHide", function()
+        if prompt.advancing then return end
+        local left = #ns.importQueue - ns.importAt
+        if left > 0 then ns.Print(("%d more shared fix(es) skipped."):format(left)) end
+        ns.importQueue, ns.importAt = {}, 0
+    end)
+end
+
+-- Fixes wait in a queue and show one at a time ("2 of 5"); Save all / Save all and enable take the rest.
+ns.importQueue, ns.importAt = {}, 0
+local function Save(item, enable)
+    ns.SaveSnippet(item.s, enable, { from = item.from or "pasted" })
+    ns.Print(item.s.title .. (enable and ": saved and switched on." or ": saved, switched off."))
+end
+local ShowAt
+local function Advance()
+    if ns.importAt < #ns.importQueue then
+        ShowAt(ns.importAt + 1)
+    else
+        prompt.advancing = true
+        prompt:Hide()
+        prompt.advancing = nil
+        ns.importQueue, ns.importAt = {}, 0
+    end
+    if ns.RefreshOptions then ns.RefreshOptions() end
+end
+local function SaveRest(enable)
+    for k = ns.importAt, #ns.importQueue do
+        local item = ns.importQueue[k]
+        local kind, mine = ns.ImportKind(item.s)
+        if kind == "same" then -- nothing to do
+        elseif kind == "replace" and ns.EditedLocally(mine) then
+            ns.Print(item.s.title .. ": kept yours (you edited it); import it on its own to replace it.")
+        else
+            Save(item, enable)
+        end
+    end
+    ns.importAt = #ns.importQueue
+    Advance()
+end
+ShowAt = function(k)
+    ns.importAt = k
+    local item = ns.importQueue[k]
+    local s, from, n = item.s, item.from, #ns.importQueue
+    local head, kind, mine = ns.ImportSummary(s, from)
+    prompt.TitleText:SetText("Addon Mender: import a fix" .. (n > 1 and ("  (%d of %d)"):format(k, n) or ""))
+    prompt.head:SetText(head)
+    prompt.code.shown = ns.ImportBody(s, kind, mine)
+    prompt.code:SetText(prompt.code.shown)
+    local replace, batch = kind == "replace", n - k > 0
+    local labels = replace and { "Replace only", "Replace and enable", "Keep mine" }
+        or { "Save only", "Save and enable", batch and "Skip" or "Cancel" }
+    labels[4], labels[5] = "Save all", "Save all and enable"
+    local actions = {
+        function() Save(item, false); Advance() end,
+        function() Save(item, true); Advance() end,
+        function() Advance() end,
+        function() SaveRest(false) end,
+        function() SaveRest(true) end,
+    }
+    for i, b in ipairs(prompt.buttons) do
+        b:SetText(labels[i])
+        b:SetShown(i <= 3 or batch)
+        b:SetScript("OnClick", actions[i])
+    end
+    prompt:Show()
 end
 
 function ns.ShowImport(s, from)
     if not prompt then Build() end
-    local head, kind, mine = ns.ImportSummary(s, from)
-    prompt.head:SetText(head)
-    prompt.code.shown = ns.ImportBody(s, kind, mine)
-    prompt.code:SetText(prompt.code.shown)
-    local replace = kind == "replace"
-    local labels = replace and { "Replace only", "Replace and enable", "Keep mine" }
-        or { "Save only", "Save and enable", "Cancel" }
-    local actions = {
-        function() ns.SaveSnippet(s, false, { from = from or "pasted" }); ns.Print(s.title .. ": saved, switched off.") end,
-        function() ns.SaveSnippet(s, true, { from = from or "pasted" }); ns.Print(s.title .. ": saved and switched on.") end,
-        function() end,
-    }
-    for i, b in ipairs(prompt.buttons) do
-        b:SetText(labels[i])
-        b:SetScript("OnClick", function() prompt:Hide(); actions[i]() if ns.RefreshOptions then ns.RefreshOptions() end end)
-    end
-    prompt:Show()
+    if not prompt:IsShown() then ns.importQueue, ns.importAt = {}, 0 end -- a closed prompt starts a new batch
+    table.insert(ns.importQueue, { s = s, from = from })
+    if ns.importAt == 0 then ShowAt(1) else ShowAt(ns.importAt) end -- refresh "k of n" and the all-buttons
 end
