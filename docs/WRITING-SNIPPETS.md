@@ -110,6 +110,7 @@ saved, and **Save only** keeps it switched off until you're sure.
 
 ## Sharing a fix
 
-`/amend share <id> guild` (or party, raid, whisper `<name>`), or **Export** in `/amend` to copy the string for
-Discord or a forum. The other player sees the code and chooses. Who may send *you* fixes is the **Receive shared
-fixes** setting.
+**Share** on a fix (in `/amend` or the editor) or **Share all**, then Party, Raid, Guild, your Target or
+Whisper (also `/amend share <id>|all guild`). Or **Export** to copy the string for Discord or a forum. The other
+player sees the code, with a scan of what it calls, and chooses. Who may send *you* fixes is the **Receive shared
+fixes** setting; fixes for addons you don't have are held unless you ask (`/amend review`).

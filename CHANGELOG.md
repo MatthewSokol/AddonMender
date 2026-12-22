@@ -13,4 +13,9 @@
 - Welcome popup on a fresh install, What's new after an upgrade (`/amend whatsnew`), each with Take the tour.
 - Guide: writing fixes with Claude Code (`docs/WRITING-SNIPPETS.md`), with `tools/snippet-string.js` to make the
   paste-in string.
+- **Share buttons:** Share on each fix and in the editor, Share all, to party, raid, guild, your target or a
+  whisper; sends are paced.
+- **Scan:** the import window reads a shared fix and flags sending, spending, trading, items, macros, settings
+  and code that hides what it calls. Several fixes at once show one by one ("2 of 5") with Save all.
+- Fixes sent to you for addons you don't have are held (`/amend review`; setting "Fixes for addons you don't have").
 - "Receive shared fixes" setting: off, friends/guild/group (default) or anyone.

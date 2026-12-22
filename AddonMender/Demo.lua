@@ -157,14 +157,18 @@ local STEPS = {
     } },
     { "share", function() HideFrames(); ns.OpenExport(ns.demo.snippets[3]); return rawget(_G, "AddonMenderExport") end, {
         "Two ways to share a fix. Export copies it as a string to paste anywhere: Discord, a forum, a mail.",
-        "Or send it straight to players in game: /amend share <id> party, raid or guild, or /amend share <id> "
-            .. "whisper <name>. They need Addon Mender, and its Receive shared fixes setting decides who they take "
-            .. "fixes from. (Nothing is sent in the demo.)",
-        "Either way, they see the code before anything is saved: next step.",
+        "Or send it in game: |cffffd100Share|r on a fix (in the list or the editor), or |cffffd100Share all|r at the "
+            .. "top, then pick Party, Raid, Guild, your Target or Whisper. Also /amend share <id>||all <where>.",
+        "They need Addon Mender; its Receive shared fixes setting decides who they take fixes from. They see the "
+            .. "code before anything is saved: next step. (Nothing is sent in the demo.)",
     } },
     { "import", function() HideFrames(); ns.ShowImport(Incoming(), "a guildmate"); return rawget(_G, "AddonMenderImport") end, {
         "A fix someone sent you. Nothing runs by itself: you see all its code, who sent it and its fingerprint.",
-        "Save only keeps it switched off; Save and enable turns it on.",
+        "The |cffffd100Scan|r line reads the code for you: chat, mail, buying, trading, items, macros, or code that "
+            .. "hides what it calls. It's a hint, not a guarantee: still only enable what you trust.",
+        "Save only keeps it switched off; Save and enable turns it on. Several at once show as 1 of 5, with Save all.",
+        "Fixes for addons you don't have are held, not shown: /amend review, or the setting Fixes for addons you "
+            .. "don't have.",
     } },
     { "update", function() HideFrames(); ns.ShowImport(Update(), "a guildmate"); return rawget(_G, "AddonMenderImport") end, {
         "A new copy of a fix you have: you see what changed, line by line (green added, red removed).",

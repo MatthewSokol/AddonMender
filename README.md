@@ -8,8 +8,10 @@ the fix wasn't tested on, the fix is **skipped and you're told** ("no longer fit
 something. When the addon fixes the problem itself, the fix says "not needed", so you know it can go.
 
 - **Snippets:** write a fix in game (`/amend new`), one per fix, grouped by the addon it fixes. Switch each on or off.
-- **Share:** send a snippet to your party, raid, guild or a friend, or copy it as a string for Discord or a forum.
-- **Safe to receive:** nothing you're sent runs by itself. You see the full code, who sent it and its fingerprint,
+- **Share:** one fix or all of them, to your party, raid, guild, target or a whisper, or copy it as a string for
+  Discord or a forum.
+- **Safe to receive:** nothing you're sent runs by itself, and a scan flags code that sends, spends, trades,
+  uses items or hides what it calls. Fixes for addons you don't have stay out of the way. You see the full code, who sent it and its fingerprint,
   then choose **Save only** or **Save and enable**. A new copy of one you have shows what changed, line by line,
   and warns if you'd lose your own edits. You choose who may send you snippets: nobody, friends/guild/group, or anyone.
 - **Status and self-tests:** `/amend status`, `/amend test`.
@@ -43,7 +45,7 @@ anyone's fixes: it applies them, checks each against the target's version and ho
 ## Commands
 
 `/amend` (settings), `/amend demo`, `/amend whatsnew`, `/amend status`, `/amend test`, `/amend new`, `/amend edit <id>`, `/amend import`,
-`/amend export <id>`, `/amend share <id> party|raid|guild|whisper <name>`, `/amend on|off <id>`,
+`/amend export <id>`, `/amend share <id>|all party|raid|guild|target|whisper <name>`, `/amend review`, `/amend try <id>`, `/amend on|off <id>`,
 `/amend receive off|trusted|anyone`, `/amend log off|basic|verbose`, `/amend help`.
 
 For fix authors: [API.md](API.md). MIT License.
