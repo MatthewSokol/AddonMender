@@ -20,5 +20,7 @@ Every change made on CurseForge's author pages through the browser (wow-mod-seo,
     as HTML; words, 4 links, 4 images, 9 sections match the approved text
   - Surprise, no harm: the gallery's edit dialog stayed open over the Description tab, so the first Save
     click landed on it; nothing changed (captions re-read from the server), Cancel closed it, Save then worked
-  - 3.1 pending: the repo secret CF_API_KEY is not set yet
+  - 3.1 v1.0.0 tag (05e1001): the Release workflow uploaded AddonMender-1.0.0.zip as **release**, file id
+    10515091, game version 1.60.1; GitHub release v1.0.0. (First tag push failed before upload: package.ps1
+    exited 1 when no previous tag existed; fixed, tag moved, nothing had been uploaded.)
 - Validation: (to come)

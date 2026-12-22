@@ -64,9 +64,7 @@ World of Warcraft: Forever (interface 16001).
 <!-- feature-status:start -->
 ## Feature status
 
-### In development
-
-Done, not released yet.
+### Released
 
 - **Fixes for other addons:** runs small fixes right after the addon they fix loads, with version and fit checks: `no longer fits` on an untested version, `not needed` once the addon fixes it itself.
 - **Snippets:** write fixes in game (`/amend new`), one per fix, grouped by the addon they fix; switch each on or off.
