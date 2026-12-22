@@ -6,7 +6,8 @@
 ## Author: ViperXpyro
 ## Version: @project-version@
 ## SavedVariables: AddonMenderDB
-## X-Website: https://github.com/MatthewSokol/AddonMender
+## X-Website: https://www.curseforge.com/wow/addons/addon-mender
+## X-Curse-Project-ID: 1893264
 ## X-License: MIT
 
 Core.lua

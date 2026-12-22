@@ -1,10 +1,10 @@
 <!-- Generated from README.md by tools/cf-description.js: paste everything below this line into CurseForge
-     (project ?, Description, Markdown). Regenerate after a README change; don't edit by hand. -->
+     (project 1893264, Description, Markdown). Regenerate after a README change; don't edit by hand. -->
 
 Fix bugs in the addons you use with small snippets that survive their updates, check them against each new
 version, and share them with friends. For **World of Warcraft: Forever**.
 
-![Your fixes, grouped by the addon they fix, each with its status](https://raw.githubusercontent.com/MatthewSokol/AddonMender/main/docs/screenshots/settings.png)
+![Your fixes, grouped by the addon they fix, each with its status](https://media.forgecdn.net/attachments/2456/105/settings-png.png)
 
 An addon you love has a bug, or misses one thing you need. Addon Mender runs a small fix right after that addon
 loads, without touching its files, so updating the addon can't wipe your fix.
@@ -38,13 +38,13 @@ what's wrong in an addon you use; it reads that addon's code, finds where to hoo
 in game. No Lua needed. The guide: [Writing fixes with Claude Code](https://github.com/MatthewSokol/AddonMender/blob/main/docs/WRITING-SNIPPETS.md), with a ready
 `CLAUDE.md` for your fixes folder and a script that turns a fix into a paste-in string.
 
-![The snippet editor](https://raw.githubusercontent.com/MatthewSokol/AddonMender/main/docs/screenshots/editor.png)
+![The snippet editor](https://media.forgecdn.net/attachments/2456/109/editor-png.png)
 
 ## Sharing, safely
 
-![A shared fix: the code, who sent it, its fingerprint, then Save only or Save and enable](https://raw.githubusercontent.com/MatthewSokol/AddonMender/main/docs/screenshots/import.png)
+![A shared fix: the code, who sent it, its fingerprint, then Save only or Save and enable](https://media.forgecdn.net/attachments/2456/107/import-png.png)
 
-![A new copy of a fix you have: what changed, line by line, and a warning if you edited yours](https://raw.githubusercontent.com/MatthewSokol/AddonMender/main/docs/screenshots/update.png)
+![A new copy of a fix you have: what changed, line by line, and a warning if you edited yours](https://media.forgecdn.net/attachments/2456/108/update-png.png)
 
 A snippet is code that runs as part of your UI. Only enable code you've read or that comes from someone you trust.
 

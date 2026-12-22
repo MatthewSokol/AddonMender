@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-22
+
 ### Added
 
 - **Fixes for other addons:** runs small fixes right after the addon they fix loads, with version and fit
