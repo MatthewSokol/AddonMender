@@ -80,7 +80,37 @@ function ns.ImportKind(s)
 end
 
 -- A snippet arrives (pasted string or a message). from: the sender's name, or nil for a paste.
-function ns.Offer(s, from)
+-- Is an addon installed (loaded or not)?
+local GetInfo = (C_AddOns and C_AddOns.GetAddOnInfo) or GetAddOnInfo
+function ns.IsInstalled(name)
+    if ns.IsLoaded(name) then return true end
+    if not GetInfo then return true end
+    local ok, n, _, _, _, reason = pcall(GetInfo, name)
+    return ok and n ~= nil and reason ~= "MISSING"
+end
+-- Fixes received for addons you don't have are held (this session only) unless the setting says show them.
+ns.held = {}
+function ns.OtherAddonsMode() return AddonMenderDB.otherAddons == "show" and "show" or "hide" end
+local heldNote
+function ns.ShowHeld()
+    local list = ns.held
+    ns.held = {}
+    for _, h in ipairs(list) do ns.Offer(h.s, h.from, true) end
+    if #list == 0 then ns.Print("no held fixes: none came in for addons you don't have.") end
+end
+
+function ns.Offer(s, from, review)
+    if from and not review and ns.OtherAddonsMode() == "hide" and not ns.IsInstalled(s.target) then
+        table.insert(ns.held, { s = s, from = from })
+        if not heldNote then -- one line per burst, not one per fix
+            heldNote = true
+            C_Timer.After(2, function()
+                heldNote = nil
+                ns.Print(("%d shared fix(es) held: for addons you don't have. /amend review shows them."):format(#ns.held))
+            end)
+        end
+        return
+    end
     local kind = ns.ImportKind(s)
     if kind == "same" then
         ns.Print(("%s: you already have this snippet, unchanged."):format(s.title or s.id))
@@ -99,18 +129,93 @@ end
 local CHUNK = 200
 local Send = C_ChatInfo and C_ChatInfo.SendAddonMessage or SendAddonMessage
 local nextId = 0
-function ns.SendSnippet(s, channel, target)
-    if ns.DemoRefuses() then return end
-    local str = ns.Encode(s)
-    local parts = math.ceil(#str / CHUNK)
-    nextId = nextId + 1
-    local id = nextId % 1000
-    for i = 1, parts do
-        C_Timer.After((i - 1) * 0.15, function()
-            Send(PREFIX, ("%d:%d/%d:%s"):format(id, i, parts, str:sub((i - 1) * CHUNK + 1, i * CHUNK)), channel, target)
-        end)
+-- One outbox, one part every 0.15 s, so Share all doesn't flood the channel (or get you throttled).
+local outbox, sending = {}, false
+local function Pump()
+    local m = table.remove(outbox, 1)
+    if not m then sending = false; return end
+    Send(PREFIX, m[1], m[2], m[3])
+    C_Timer.After(0.15, Pump)
+end
+function ns.SendSnippets(list, channel, target)
+    if ns.DemoRefuses() or #list == 0 then return end
+    local total = 0
+    for _, s in ipairs(list) do
+        local str = ns.Encode(s)
+        local parts = math.ceil(#str / CHUNK)
+        nextId = nextId + 1
+        local id = nextId % 1000
+        for i = 1, parts do
+            outbox[#outbox + 1] = { ("%d:%d/%d:%s"):format(id, i, parts, str:sub((i - 1) * CHUNK + 1, i * CHUNK)), channel, target }
+        end
+        total = total + parts
     end
-    ns.Print(("sent %s to %s (%d part(s))."):format(s.title or s.id, target or channel:lower(), parts))
+    local what = #list == 1 and (list[1].title or list[1].id) or ("%d fixes"):format(#list)
+    ns.Print(("sent %s to %s (%d part(s))."):format(what, target or channel:lower(), total))
+    if not sending then sending = true; Pump() end
+end
+function ns.SendSnippet(s, channel, target) return ns.SendSnippets({ s }, channel, target) end
+
+-- Where a share can go right now: the share menu and its tests. Each: { text, disabled, channel, target }.
+function ns.ShareChoices()
+    local inGroup = IsInGroup and IsInGroup() or (GetNumPartyMembers and GetNumPartyMembers() > 0)
+    local inRaid = IsInRaid and IsInRaid() or (GetNumRaidMembers and GetNumRaidMembers() > 0)
+    local inGuild = IsInGuild and IsInGuild()
+    local t = {
+        { text = "Party", disabled = not inGroup, channel = "PARTY" },
+        { text = "Raid", disabled = not inRaid, channel = "RAID" },
+        { text = "Guild", disabled = not inGuild, channel = "GUILD" },
+    }
+    local name, realm = UnitName("target")
+    local player = name and UnitIsPlayer and UnitIsPlayer("target") and not UnitIsUnit("target", "player")
+        and (not UnitIsFriend or UnitIsFriend("player", "target"))
+    local full = name and (realm and realm ~= "" and (name .. "-" .. realm) or name)
+    t[#t + 1] = { text = player and ("Target: " .. full) or "Target (a friendly player)", disabled = not player,
+        channel = "WHISPER", target = player and full or nil }
+    t[#t + 1] = { text = "Whisper...", channel = "WHISPER" } -- asks for a name
+    return t
+end
+
+StaticPopupDialogs.ADDONMENDER_WHISPER = {
+    text = "Send %s to which player?", hasEditBox = true,
+    button1 = "Send", button2 = CANCEL or "Cancel",
+    OnAccept = function(self, list)
+        local box = self.editBox or self.EditBox
+        local who = box and strtrim(box:GetText() or "") or ""
+        if who ~= "" then ns.SendSnippets(list, "WHISPER", who) end
+    end,
+    EditBoxOnEnterPressed = function(box)
+        local p = box:GetParent()
+        StaticPopupDialogs.ADDONMENDER_WHISPER.OnAccept(p, p.data)
+        p:Hide()
+    end,
+    timeout = 0, whileDead = true, hideOnEscape = true,
+}
+
+-- The Share button's menu: list is the snippets to send, label names them in the menu's title.
+local menu
+function ns.ShareMenu(anchor, list, label)
+    if ns.DemoRefuses() then return end
+    if #list == 0 then ns.Print("no snippets to share."); return end
+    menu = menu or CreateFrame("Frame", "AddonMenderShareMenu", UIParent, "UIDropDownMenuTemplate")
+    UIDropDownMenu_Initialize(menu, function(_, level)
+        local info = UIDropDownMenu_CreateInfo()
+        info.text, info.isTitle, info.notCheckable = "Share " .. label, true, true
+        UIDropDownMenu_AddButton(info, level)
+        for _, c in ipairs(ns.ShareChoices()) do
+            info = UIDropDownMenu_CreateInfo()
+            info.text, info.disabled, info.notCheckable = c.text, c.disabled, true
+            info.func = function()
+                if c.channel == "WHISPER" and not c.target then
+                    StaticPopup_Show("ADDONMENDER_WHISPER", label, nil, list)
+                else
+                    ns.SendSnippets(list, c.channel, c.target)
+                end
+            end
+            UIDropDownMenu_AddButton(info, level)
+        end
+    end, "MENU")
+    ToggleDropDownMenu(1, nil, menu, anchor, 0, 0)
 end
 
 -- Receiving: allowed by the setting? Group and guild channels are trusted; a whisper is trusted from a friend.
