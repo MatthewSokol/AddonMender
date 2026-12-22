@@ -126,13 +126,20 @@ function ns.RefreshOptions()
         r:Show()
         r.check:SetShown(e.snippet ~= nil)
         for _, b in ipairs(r.buttons) do b:SetShown(e.snippet ~= nil) end
-        local miss = e.snippet and e.snippet.enabled and FixOf(e.snippet.id)
-        miss = miss and miss.versionMiss and miss
-        r.try:SetShown(miss and true or false)
-        r.text:SetWidth(miss and 204 or 266)
+        local f = e.snippet and e.snippet.enabled and FixOf(e.snippet.id)
+        local miss = f and f.versionMiss and not f.trial and f
+        local trying = f and f.trial and f.status == "applied" and f
+        r.try:SetShown((miss or trying) and true or false)
+        r.text:SetWidth((miss or trying) and 204 or 266)
         if miss then
+            r.try:SetText("Try it")
             r.try:SetScript("OnClick", function() if ns.TrySnippet(e.snippet.id) then ns.RefreshOptions() end end)
             Tip(r.try, "Try it on " .. (miss.version or "this version"), miss.why .. "|n|nRun it on this version from the next /reload.")
+        elseif trying then
+            r.try:SetText("Keep it")
+            r.try:SetScript("OnClick", function() if ns.KeepSnippet(e.snippet.id) then ns.RefreshOptions() end end)
+            Tip(r.try, "Keep it on " .. trying.trial, "It works? Write " .. trying.trial .. " into its versions, so it's "
+                .. "an ordinary applied fix and copies you share say so too.")
         end
         if e.head then
             r.text:SetPoint("LEFT", 4, 0)

@@ -156,3 +156,29 @@ function ns.TrySnippet(id)
         .. "Not working? Switch it off and /reload.")
     return true
 end
+
+-- Keep it: a tried fix works on the new version, so write that version into its code's versions list. From the
+-- next run it's an ordinary applied fix, and copies you share carry the version too.
+function ns.KeepSnippet(id)
+    if ns.DemoRefuses() then return end
+    local s = ns.FindSnippet(id)
+    local fix
+    for _, f in ipairs(ns.fixes) do if f.id == id then fix = f end end
+    if not (s and fix and fix.trial) then
+        return ns.Print((s and s.title or tostring(id)) .. ": only a fix you're trying (Try it) can be kept.")
+    end
+    local v = fix.trial
+    local code, n = s.code:gsub("(versions%s*=%s*{)", '%1 "' .. v .. '",', 1)
+    if n ~= 1 or not loadstring(code) then
+        return ns.Print(s.title .. ": couldn't find its versions list; add \"" .. v .. "\" to it in Edit.")
+    end
+    s.code, s.hash = code, ns.Hash(code)
+    ran[s.id] = s.hash -- the running copy is this one, just with the version written in
+    s.triedOn[v] = nil
+    if next(s.triedOn) == nil then s.triedOn = nil end
+    table.insert(fix.versions, 1, v)
+    fix.trial = nil
+    fix.why = (fix.why or ""):gsub("^trying it on [^:]*%(/amend try%):? ?", "")
+    ns.Print(s.title .. ": kept. " .. v .. " is now in its versions.")
+    return true
+end
