@@ -57,7 +57,7 @@ end
 local function StatusText(fix)
     if not fix then return "|cffaaaaaa" .. "not run yet|r" end
     local color = ns.WARN[fix.status] and "|cffff8040" or (fix.status == "applied" and "|cff80ff80" or "|cffaaaaaa")
-    return color .. (ns.STATUS_LABEL[fix.status] or fix.status) .. "|r"
+    return color .. (ns.STATUS_LABEL[fix.status] or fix.status) .. (fix.trial and " (trying)" or "") .. "|r"
 end
 
 StaticPopupDialogs.ADDONMENDER_DELETE = {
@@ -88,6 +88,10 @@ local function Row(i)
         b:SetText(label)
         r.buttons[k] = b
     end
+    r.try = CreateFrame("Button", nil, r, "UIPanelButtonTemplate")
+    r.try:SetSize(60, 20)
+    r.try:SetPoint("LEFT", 276, 0)
+    r.try:SetText("Try it")
     rows[i] = r
     return r
 end
@@ -118,6 +122,14 @@ function ns.RefreshOptions()
         r:Show()
         r.check:SetShown(e.snippet ~= nil)
         for _, b in ipairs(r.buttons) do b:SetShown(e.snippet ~= nil) end
+        local miss = e.snippet and e.snippet.enabled and FixOf(e.snippet.id)
+        miss = miss and miss.versionMiss and miss
+        r.try:SetShown(miss and true or false)
+        r.text:SetWidth(miss and 232 or 300)
+        if miss then
+            r.try:SetScript("OnClick", function() if ns.TrySnippet(e.snippet.id) then ns.RefreshOptions() end end)
+            Tip(r.try, "Try it on " .. (miss.version or "this version"), miss.why .. "|n|nRun it on this version from the next /reload.")
+        end
         if e.head then
             r.text:SetPoint("LEFT", 4, 0)
             r.text:SetText("|cffffd100" .. e.head .. "|r")

@@ -92,6 +92,7 @@ local function Help()
     print("  /amend share <id> party || raid || guild || whisper <name>  - send a snippet to other players")
     print("  /amend on <id> || off <id>  - switch a snippet on or off")
     print("  /amend receive off || trusted || anyone  - who may send you snippets (trusted: friends, guild, group)")
+    print("  /amend try <id>  - a fix says no longer fits after its addon updated: run it on the new version")
     print("  /amend fakever <addon> <version> || clear  - testing: pretend an addon has another version (after /reload)")
     print("  /amend log off || basic || verbose  - chat logging; /amend log shows it")
 end
@@ -109,6 +110,7 @@ SlashCmdList.ADDONMENDER = function(msg)
     elseif cmd == "status" or cmd == "list" then ns.Status()
     elseif cmd == "test" then ns.SelfTest()
     elseif cmd == "fakever" then FakeVersion(arg)
+    elseif cmd == "try" then if ns.TrySnippet(arg) then ns.RefreshOptions() end
     elseif cmd == "new" then ns.OpenEditor(nil)
     elseif cmd == "edit" or cmd == "export" or cmd == "on" or cmd == "off" then
         local s = ns.FindSnippet(arg)

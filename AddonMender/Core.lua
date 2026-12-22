@@ -68,7 +68,10 @@ function ns.Run(fix)
     fix.ran = true
     local v, fake = ns.TargetVersion(fix.target)
     fix.version = v .. (fake and " (faked)" or "")
-    if not ns.VersionListed(fix.versions, v) then
+    if fix.triedOn and fix.triedOn[v] then
+        fix.trial = v -- the player chose to try it on this version (/amend try)
+    elseif not ns.VersionListed(fix.versions, v) then
+        fix.versionMiss = true
         return ns.SetStatus(fix, "nofit", ("%s %s isn't a version this fix was tested on (%s); not applied"):format(
             fix.target, fix.version, table.concat(fix.versions or {}, ", ")))
     end
@@ -79,6 +82,7 @@ function ns.Run(fix)
     if not ok2 then return ns.SetStatus(fix, "error", tostring(res)) end
     if res == nil then return end -- the fix keeps its own status (it finishes later, from a hook)
     ns.SetStatus(fix, res == "notneeded" and "notneeded" or "applied", detail)
+    if fix.trial then fix.why = "trying it on " .. fix.trial .. " (/amend try)" .. (detail and ": " .. detail or "") end
 end
 
 -- AddonMender.AddFix(spec): see API.md. Returns the fix, or nil and why.
@@ -87,6 +91,7 @@ function API.AddFix(spec)
     local snip = ns.loadingSnippet -- inside a snippet, id, target and title default to the snippet's
     if snip then
         spec.id, spec.target, spec.title = spec.id or snip.id, spec.target or snip.target, spec.title or snip.title
+        spec.triedOn = snip.triedOn -- versions the player chose to try it on
     end
     if type(spec.id) ~= "string" or type(spec.target) ~= "string" then return nil, "a fix needs an id and a target" end
     if type(spec.fits) ~= "function" or type(spec.apply) ~= "function" then return nil, spec.id .. ": fits and apply" end
