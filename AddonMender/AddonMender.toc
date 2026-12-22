@@ -9,6 +9,7 @@
 Core.lua
 Snippets.lua
 Share.lua
+Scan.lua
 Prompt.lua
 Editor.lua
 Demo.lua
