@@ -106,6 +106,14 @@ function ns.OpenEditor(s)
         Button(editor, "Save", 14, function() Save(false) end)
         editor.enableBtn = Button(editor, "Save and enable", 174, function() Save(true) end)
         Button(editor, "Cancel", 334, function() editor:Hide() end)
+        editor.shareBtn = Button(editor, "Share", 514, function(b)
+            local s = editor.editing and ns.FindSnippet(editor.editing.id)
+            if not s then return end
+            if editor.code:GetText() ~= s.code or editor.title:GetText() ~= s.title then
+                editor.err:SetText("Save first: Share sends the saved copy."); return
+            end
+            ns.ShareMenu(b, { s }, s.title)
+        end)
     end
     editor.editing = s
     editor.id:SetText(s and s.id or "")
@@ -114,6 +122,7 @@ function ns.OpenEditor(s)
     editor.code:SetText(s and s.code or TEMPLATE)
     editor.err:SetText("")
     editor.enableBtn:SetShown(not (s and s.enabled))
+    editor.shareBtn:SetShown(s ~= nil) -- a new snippet has nothing saved to share yet
     editor:Show()
 end
 

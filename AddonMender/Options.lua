@@ -1,7 +1,7 @@
 -- Settings page (Esc > Options > AddOns > Addon Mender, or /amend): chat logging, who may send you snippets,
 -- your snippets grouped by the addon they fix (on/off, edit, export, delete), and fixes from fix packs.
 local _, ns = ...
-local category, panel, list, rows, logDrop, recvDrop = nil, nil, nil, {}, nil, nil
+local category, panel, list, rows, logDrop, recvDrop, otherDrop = nil, nil, nil, {}, nil, nil, nil
 
 local function Esc(t) return (tostring(t):gsub("|", "||")) end
 
@@ -29,6 +29,10 @@ local RECV = {
     { "off", "Off", "Ignore snippets other players send you. Pasted strings still work." },
     { "trusted", "Friends, guild, group", "Accept offers from your party, raid, guild, or a friend's whisper." },
     { "anyone", "Anyone", "Accept offers from anyone. You still see the code and choose before anything is saved." },
+}
+local OTHER = {
+    { "hide", "Hide", "Fixes sent to you for addons you don't have wait out of sight. /amend review shows them." },
+    { "show", "Show", "Show every fix sent to you, also for addons you don't have." },
 }
 
 local function Dropdown(name, label, anchor, y, width, choices, get, set)
@@ -78,19 +82,19 @@ local function Row(i)
     r.check:SetPoint("LEFT", 12, 0)
     r.text = r:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     r.text:SetPoint("LEFT", 40, 0)
-    r.text:SetWidth(300)
+    r.text:SetWidth(266)
     r.text:SetJustifyH("LEFT")
     r.buttons = {}
-    for k, label in ipairs({ "Edit", "Export", "Delete" }) do
+    for k, label in ipairs({ "Share", "Edit", "Export", "Delete" }) do
         local b = CreateFrame("Button", nil, r, "UIPanelButtonTemplate")
-        b:SetSize(70, 20)
-        b:SetPoint("LEFT", 340 + (k - 1) * 74, 0)
+        b:SetSize(64, 20)
+        b:SetPoint("LEFT", 310 + (k - 1) * 68, 0)
         b:SetText(label)
         r.buttons[k] = b
     end
     r.try = CreateFrame("Button", nil, r, "UIPanelButtonTemplate")
-    r.try:SetSize(60, 20)
-    r.try:SetPoint("LEFT", 276, 0)
+    r.try:SetSize(58, 20)
+    r.try:SetPoint("LEFT", 248, 0)
     r.try:SetText("Try it")
     rows[i] = r
     return r
@@ -98,7 +102,7 @@ end
 
 function ns.RefreshOptions()
     if not (panel and list) then return end
-    for _, d in ipairs({ logDrop, recvDrop }) do
+    for _, d in ipairs({ logDrop, recvDrop, otherDrop }) do
         for _, c in ipairs(d.choices()) do if c[1] == d.get() then UIDropDownMenu_SetText(d, c[2]) end end
     end
     local entries, targets, seen = {}, {}, {}
@@ -125,7 +129,7 @@ function ns.RefreshOptions()
         local miss = e.snippet and e.snippet.enabled and FixOf(e.snippet.id)
         miss = miss and miss.versionMiss and miss
         r.try:SetShown(miss and true or false)
-        r.text:SetWidth(miss and 232 or 300)
+        r.text:SetWidth(miss and 204 or 266)
         if miss then
             r.try:SetScript("OnClick", function() if ns.TrySnippet(e.snippet.id) then ns.RefreshOptions() end end)
             Tip(r.try, "Try it on " .. (miss.version or "this version"), miss.why .. "|n|nRun it on this version from the next /reload.")
@@ -147,9 +151,12 @@ function ns.RefreshOptions()
             local fix = FixOf(s.id)
             Tip(r, s.title, ("id %s, fingerprint %s%s\n%s"):format(s.id, s.hash,
                 s.origin and (", from " .. tostring(s.origin.from)) or "", fix and fix.why or ""))
-            r.buttons[1]:SetScript("OnClick", function() ns.OpenEditor(s) end)
-            r.buttons[2]:SetScript("OnClick", function() ns.OpenExport(s) end)
-            r.buttons[3]:SetScript("OnClick", function() StaticPopup_Show("ADDONMENDER_DELETE", s.title, nil, s.id) end)
+            r.buttons[1]:SetScript("OnClick", function(b) ns.ShareMenu(b, { s }, s.title) end)
+            Tip(r.buttons[1], "Share", "Send this fix to your party, raid, guild, target or a player. They see the code "
+                .. "before anything is saved.")
+            r.buttons[2]:SetScript("OnClick", function() ns.OpenEditor(s) end)
+            r.buttons[3]:SetScript("OnClick", function() ns.OpenExport(s) end)
+            r.buttons[4]:SetScript("OnClick", function() StaticPopup_Show("ADDONMENDER_DELETE", s.title, nil, s.id) end)
         end
     end
     for i = #entries + 1, #rows do rows[i]:Hide() end
@@ -172,6 +179,12 @@ local function Build()
     local recvLabel
     recvLabel, recvDrop = Dropdown("AddonMenderRecvDropDown", "Receive shared fixes", logLabel, -18, 150,
         function() return RECV end, ns.ReceiveMode, function(v) AddonMenderDB.receive = v end)
+    local otherLabel
+    otherLabel, otherDrop = Dropdown("AddonMenderOtherDropDown", "Fixes for addons you don't have", recvLabel, -18, 90,
+        function() return OTHER end, ns.OtherAddonsMode, function(v)
+            AddonMenderDB.otherAddons = v
+            if v == "show" and #ns.held > 0 then ns.ShowHeld() end
+        end)
 
     local x = 0
     for _, b in ipairs({
@@ -179,17 +192,19 @@ local function Build()
         { "Import", "Paste a snippet string someone shared. Also /amend import.", function() ns.OpenImportBox() end },
         { "Run self-tests", "Each applied fix checks its effect is there. Also /amend test.", function() ns.SelfTest() end },
         { "Status in chat", "Every fix and what happened to it. Also /amend status.", function() ns.Status() end },
+        { "Share all", "Send every snippet to your party, raid, guild, target or a player. Also /amend share all <to>.",
+            function(b) ns.ShareMenu(b, ns.Snippets(), "all snippets") end },
     }) do
         local btn = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-        btn:SetSize(130, 24)
-        btn:SetPoint("TOPLEFT", recvLabel, "BOTTOMLEFT", x, -16)
+        btn:SetSize(112, 24)
+        btn:SetPoint("TOPLEFT", otherLabel, "BOTTOMLEFT", x, -16)
         btn:SetText(b[1])
         btn:SetScript("OnClick", b[3])
         Tip(btn, b[1], b[2])
-        x = x + 138
+        x = x + 118
     end
     local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", recvLabel, "BOTTOMLEFT", 0, -52)
+    scroll:SetPoint("TOPLEFT", otherLabel, "BOTTOMLEFT", 0, -52)
     scroll:SetPoint("BOTTOMRIGHT", -30, 12)
     list = CreateFrame("Frame", nil, scroll)
     list:SetSize(580, 1)

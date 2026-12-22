@@ -68,17 +68,27 @@ local function FakeVersion(arg)
         fakes[target] and ("will look like version " .. v) or "shows its real version again"))
 end
 
--- /amend share <snippet id> <party||raid||guild||whisper name>
+-- /amend share <snippet id>||all <party||raid||guild||target||whisper name>
+local USAGE = "usage: /amend share <snippet id>||all party || raid || guild || target || whisper <name>"
 local function Share(arg)
     local id, to, who = arg:match("^(%S+)%s+(%S+)%s*(%S*)")
-    local s = id and ns.FindSnippet(id)
-    if not s then Print("usage: /amend share <snippet id> party || raid || guild || whisper <name>"); return end
-    to = to:upper()
-    if to == "WHISPER" and who == "" then Print("whisper to whom? /amend share " .. id .. " whisper <name>"); return end
-    if to ~= "PARTY" and to ~= "RAID" and to ~= "GUILD" and to ~= "WHISPER" then
-        Print("share to party, raid, guild or whisper <name>."); return
+    local list = {}
+    if id == "all" then
+        for _, s in ipairs(ns.Snippets()) do list[#list + 1] = s end
+    else
+        list[1] = id and ns.FindSnippet(id)
     end
-    ns.SendSnippet(s, to, to == "WHISPER" and who or nil)
+    if not to or #list == 0 then Print(USAGE); return end
+    to = to:upper()
+    if to == "TARGET" then
+        for _, c in ipairs(ns.ShareChoices()) do
+            if c.channel == "WHISPER" and c.target then to, who = "WHISPER", c.target end
+        end
+        if to == "TARGET" then Print("target a friendly player first."); return end
+    end
+    if to == "WHISPER" and who == "" then Print("whisper to whom? /amend share " .. id .. " whisper <name>"); return end
+    if to ~= "PARTY" and to ~= "RAID" and to ~= "GUILD" and to ~= "WHISPER" then Print(USAGE); return end
+    ns.SendSnippets(list, to, to == "WHISPER" and who or nil)
 end
 
 local function Help()
@@ -89,7 +99,8 @@ local function Help()
     print("  /amend test  - self-tests: each applied fix checks its effect is there")
     print("  /amend new  - write a new snippet; /amend edit <id> - edit one")
     print("  /amend import  - paste a shared snippet string; /amend export <id> - copy one as a string")
-    print("  /amend share <id> party || raid || guild || whisper <name>  - send a snippet to other players")
+    print("  /amend share <id>||all party || raid || guild || target || whisper <name>  - send snippets to players")
+    print("  /amend review  - show shared fixes held because you don't have their addon")
     print("  /amend on <id> || off <id>  - switch a snippet on or off")
     print("  /amend receive off || trusted || anyone  - who may send you snippets (trusted: friends, guild, group)")
     print("  /amend try <id>  - a fix says no longer fits after its addon updated: run it on the new version")
@@ -110,6 +121,7 @@ SlashCmdList.ADDONMENDER = function(msg)
     elseif cmd == "status" or cmd == "list" then ns.Status()
     elseif cmd == "test" then ns.SelfTest()
     elseif cmd == "fakever" then FakeVersion(arg)
+    elseif cmd == "review" then ns.ShowHeld()
     elseif cmd == "try" then if ns.TrySnippet(arg) then ns.RefreshOptions() end
     elseif cmd == "new" then ns.OpenEditor(nil)
     elseif cmd == "edit" or cmd == "export" or cmd == "on" or cmd == "off" then
