@@ -47,8 +47,6 @@ in game. No Lua needed. The guide: [Writing fixes with Claude Code](docs/WRITING
 
 A snippet is code that runs as part of your UI. Only enable code you've read or that comes from someone you trust.
 
-New here? Type `/amend demo` for a two-minute tour with made-up fixes (nothing is saved or run).
-
 ## How to use it
 
 Type `/amend` to open its page in Options > AddOns. New here? `/amend demo` is a two-minute tour.
@@ -85,5 +83,6 @@ Done, not released yet.
 
 ## Support
 
-Bugs and ideas: [GitHub issues](https://github.com/MatthewSokol/AddonMender/issues). For fix authors:
+Bugs and ideas: a comment on the CurseForge page, or [GitHub issues](https://github.com/MatthewSokol/AddonMender/issues).
+For fix authors:
 [API.md](API.md). MIT License.

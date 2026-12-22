@@ -28,7 +28,7 @@ md = md.replace(/(!\[[^\]]*\]\()(docs\/[^)\s]+)\)/g, (m, a, p) => {
   missing.push(p);
   return `${a}${RAW}/${p})`;
 });
-md = md.replace(/(\]\()((?:RELEASING|TESTING|CHANGELOG|LICENSE)[^)\s]*)\)/g, (m, a, p) => `${a}${BLOB}/${p})`);
+md = md.replace(/(\]\()((?:RELEASING|TESTING|CHANGELOG|LICENSE|API\.md|docs\/[^)\s]*\.md)[^)\s]*)\)/g, (m, a, p) => `${a}${BLOB}/${p})`);
 md = md.replace(/\[([^\]]+)\]\(#[a-z0-9-]+\)/g, "$1");                // in-page links may not work there
 md = md.replace(/\n{3,}/g, "\n\n").trim() + "\n";
 

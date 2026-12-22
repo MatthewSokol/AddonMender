@@ -35,7 +35,7 @@ loads, without touching its files, so updating the addon can't wipe your fix.
 
 Addon Mender is made for fixes written with an AI coding agent. Tell [Claude Code](https://claude.com/claude-code)
 what's wrong in an addon you use; it reads that addon's code, finds where to hook it and writes a snippet you paste
-in game. No Lua needed. The guide: [Writing fixes with Claude Code](docs/WRITING-SNIPPETS.md), with a ready
+in game. No Lua needed. The guide: [Writing fixes with Claude Code](https://github.com/MatthewSokol/AddonMender/blob/main/docs/WRITING-SNIPPETS.md), with a ready
 `CLAUDE.md` for your fixes folder and a script that turns a fix into a paste-in string.
 
 ![The snippet editor](https://raw.githubusercontent.com/MatthewSokol/AddonMender/main/docs/screenshots/editor.png)
@@ -47,8 +47,6 @@ in game. No Lua needed. The guide: [Writing fixes with Claude Code](docs/WRITING
 ![A new copy of a fix you have: what changed, line by line, and a warning if you edited yours](https://raw.githubusercontent.com/MatthewSokol/AddonMender/main/docs/screenshots/update.png)
 
 A snippet is code that runs as part of your UI. Only enable code you've read or that comes from someone you trust.
-
-New here? Type `/amend demo` for a two-minute tour with made-up fixes (nothing is saved or run).
 
 ## How to use it
 
@@ -86,5 +84,6 @@ Done, not released yet.
 
 ## Support
 
-Bugs and ideas: [GitHub issues](https://github.com/MatthewSokol/AddonMender/issues). For fix authors:
-[API.md](API.md). MIT License.
+Bugs and ideas: a comment on the CurseForge page, or [GitHub issues](https://github.com/MatthewSokol/AddonMender/issues).
+For fix authors:
+[API.md](https://github.com/MatthewSokol/AddonMender/blob/main/API.md). MIT License.
