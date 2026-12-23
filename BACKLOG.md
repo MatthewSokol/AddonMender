@@ -24,3 +24,12 @@ Levels: P0 fire, P1 blocker, P2 this cycle, P3 nice to have, P4 if it fits, P5+ 
    cache per item ID whether a Charges line was ever seen and memoize per bag slot until BAG_UPDATE_DELAYED.
    Verify: craft and move bag items with AutoBar shown; no LagLens hitch charged to AddonMender, peak under
    about 20 ms. The snippet lives in the private repo AddonMender-fixes.
+
+## Listing (from the CurseForge SEO audit, 2026-12-22)
+
+10. P3 **Search rank:** once moderators approve the project, search CurseForge for "addon fix" and "fix addon
+    errors" and note where Addon Mender ranks (today's top results are old one-off fixes).
+11. P3 **"More by ViperXpyro" footer** in the README/description, linking LagLens (find the problem addon, then fix
+    it). A CurseForge change: goes through the approval checklist.
+12. P3 **GIF:** a short clip from the editor to "applied", for the description and gallery (next screenshot sitting).
+13. P3 **Wago and WoWInterface listings** (categories already in docs/listing.md).
