@@ -23,4 +23,4 @@ Levels: P0 fire, P1 blocker, P2 this cycle, P3 nice to have, P4 if it fits, P5+ 
    tooltips per copy). Plan: time the hook with debugprofilestop and log calls over 20 ms; if it's the cause,
    cache per item ID whether a Charges line was ever seen and memoize per bag slot until BAG_UPDATE_DELAYED.
    Verify: craft and move bag items with AutoBar shown; no LagLens hitch charged to AddonMender, peak under
-   about 20 ms. Waits for the private snippets' new home (Patchwork is archived).
+   about 20 ms. The snippet lives in the private repo AddonMender-fixes.

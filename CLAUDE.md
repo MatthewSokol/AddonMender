@@ -4,7 +4,7 @@ WoW **Forever** addon (interface 16001), meant to go public (MIT): it runs small
 addons at runtime, after the target loads, and warns when a fix no longer fits the target's version. It ships
 **no fixes**. Fixes come as **snippets** (Lua kept in `AddonMenderDB.snippets`, one per fix, grouped by the
 addon they fix, shared in game or as `AMEND1:` strings) or from fix packs (addons calling `AddonMender.AddFix`).
-The addon lives in `AddonMender/`. The user's own fixes live as snippets in the private repo `Patchwork`
+The addon lives in `AddonMender/`. The user's own fixes live as snippets in the private repo `AddonMender-fixes`
 (`snippets/`), not here.
 
 ## Workflow
