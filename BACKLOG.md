@@ -16,7 +16,8 @@ Levels: P0 fire, P1 blocker, P2 this cycle, P3 nice to have, P4 if it fits, P5+ 
 
 ## Other
 
-7. P3 update.png retake: "Replace and enable" overflowed its button (fixed in code); retake at the next sitting.
+7. P1 **Screenshot sitting booked Thu 2026-12-31 10:45:** share.png (the Share menu, new) and the update.png retake
+   ("Replace and enable" overflowed its button; fixed in code). Checklist: https://claude.ai/artifact/UXcsjKANQtwKY3EQewFiW5
 8. P3 Scan: also list which addons' globals a fix touches besides its target.
 9. P4 **Perf: a 305 ms frame charged to AddonMender** (once, 2026-12-21 16:27, LagLens snapshot #197; Perf Tuning's
    plan). Suspect: the private snippet autobar-least-first (hook on AutoBarButton:SetupAttributes reading bag
