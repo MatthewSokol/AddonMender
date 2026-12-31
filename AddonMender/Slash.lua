@@ -32,8 +32,8 @@ function ns.SelfTest()
     Print("self-tests:")
     for _, fix in ipairs(ns.Fixes()) do
         local ok, msg
-        if fix.status == "notloaded" or fix.status == "off" then
-            ok, msg = nil, "skipped: " .. (fix.why or "")
+        if fix.status == "notloaded" or fix.status == "off" or fix.status == "untested" then
+            ok, msg = nil, "skipped: " .. (fix.why or "") -- it didn't run, so nothing passed or failed
         elseif ns.WARN[fix.status] then
             ok, msg = false, ns.STATUS_LABEL[fix.status] .. ": " .. (fix.why or "")
         elseif fix.verify then
@@ -103,7 +103,7 @@ local function Help()
     print("  /amend review  - show shared fixes held because you don't have their addon")
     print("  /amend on <id> || off <id>  - switch a snippet on or off")
     print("  /amend receive off || trusted || anyone  - who may send you snippets (trusted: friends, guild, group)")
-    print("  /amend try <id>  - a fix says no longer fits after its addon updated: run it on the new version")
+    print("  /amend try <id>  - a fix says untested version after its addon updated: run it on the new version")
     print("  /amend keep <id>  - it works on the new version: write the version into the fix (after try)")
     print("  /amend fakever <addon> <version> || clear  - testing: pretend an addon has another version (after /reload)")
     print("  /amend log off || basic || verbose  - chat logging; /amend log shows it")

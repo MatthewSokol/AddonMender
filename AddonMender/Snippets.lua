@@ -137,7 +137,7 @@ table.insert(ns.onLoad, function()
 end)
 table.insert(ns.onTargetLoaded, RunAllFor)
 
--- Try a snippet that says "no longer fits" only because its target updated: it runs on the target's current
+-- Try a snippet that says "untested version" (its target updated, and what it hooks is still there): it runs on the target's current
 -- version from the next /reload, saved in the snippet (not in its code, so it isn't shared or part of its hash).
 function ns.TrySnippet(id)
     if ns.DemoRefuses() then return end
@@ -146,8 +146,8 @@ function ns.TrySnippet(id)
     local fix
     for _, f in ipairs(ns.fixes) do if f.id == id then fix = f end end
     if not (fix and fix.versionMiss) then
-        return ns.Print(s.title .. ": only a fix that says no longer fits because " .. s.target
-            .. " updated can be tried. /amend status says why it didn't run.")
+        return ns.Print(s.title .. ": only a fix that says untested version, after " .. s.target
+            .. " updated, can be tried. /amend status says why it didn't run.")
     end
     local v = ns.TargetVersion(s.target)
     s.triedOn = s.triedOn or {}

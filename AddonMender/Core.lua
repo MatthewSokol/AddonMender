@@ -53,14 +53,22 @@ function ns.VersionListed(list, v)
     return false
 end
 
--- Status: applied, notneeded, notloaded, nofit, error. The last two are warnings.
-ns.WARN = { nofit = true, error = true }
-ns.STATUS_LABEL = { applied = "applied", notneeded = "not needed", notloaded = "skipped", nofit = "no longer fits",
-    error = "error", waiting = "waiting", off = "switched off" }
+-- Status: applied, notneeded, notloaded, untested, nofit, error. The last three are warnings. Each says only what is
+-- known: untested = the target's version isn't in the fix's list, nothing more; nofit = something it hooks is gone;
+-- notneeded = the fix's own check says so, which can be wrong, hence "maybe".
+ns.WARN = { untested = true, nofit = true, error = true }
+ns.STATUS_LABEL = { applied = "applied", notneeded = "maybe not needed", notloaded = "skipped",
+    untested = "untested version", nofit = "no longer fits", error = "error", waiting = "waiting", off = "switched off" }
 
 local ready = false -- the saved settings are loaded; fixes added from now on run at once
 
-function ns.SetStatus(fix, status, why) fix.status, fix.why = status, why end
+function ns.SetStatus(fix, status, why)
+    if status == "notneeded" then
+        why = (why and why .. ". " or "") .. "Only the fix's own check says so: test " .. tostring(fix.target)
+            .. " without it before you delete it"
+    end
+    fix.status, fix.why = status, why
+end
 
 function ns.Run(fix)
     if fix.ran or fix.disabled then return end
@@ -71,9 +79,15 @@ function ns.Run(fix)
     if fix.triedOn and fix.triedOn[v] then
         fix.trial = v -- the player chose to try it on this version (/amend try)
     elseif not ns.VersionListed(fix.versions, v) then
-        fix.versionMiss = true
-        return ns.SetStatus(fix, "nofit", ("%s %s isn't a version this fix was tested on (%s); not applied"):format(
-            fix.target, fix.version, table.concat(fix.versions or {}, ", ")))
+        local miss = ("%s %s isn't a version this fix was tested on (%s); not applied. "):format(
+            fix.target, fix.version, table.concat(fix.versions or {}, ", "))
+        local ran, good, reason = pcall(fix.fits) -- it only looks, so ask it: is what the fix hooks still there?
+        if ran and good then
+            fix.versionMiss = true -- can be tried
+            return ns.SetStatus(fix, "untested", miss .. "What it hooks is still there, so it may well work: Try it")
+        end
+        return ns.SetStatus(fix, "nofit", miss .. "It needs an update: "
+            .. (ran and (reason or "the hook point is missing") or "its check failed: " .. tostring(good)))
     end
     local ok, fits, why = pcall(fix.fits)
     if not ok then return ns.SetStatus(fix, "error", "check failed: " .. tostring(fits)) end
@@ -82,7 +96,7 @@ function ns.Run(fix)
     if not ok2 then return ns.SetStatus(fix, "error", tostring(res)) end
     if res == nil then return end -- the fix keeps its own status (it finishes later, from a hook)
     ns.SetStatus(fix, res == "notneeded" and "notneeded" or "applied", detail)
-    if fix.trial then fix.why = "trying it on " .. fix.trial .. " (/amend try)" .. (detail and ": " .. detail or "") end
+    if fix.trial then fix.why = "trying it on " .. fix.trial .. " (/amend try)" .. (fix.why and ": " .. fix.why or "") end
 end
 
 -- AddonMender.AddFix(spec): see API.md. Returns the fix, or nil and why.

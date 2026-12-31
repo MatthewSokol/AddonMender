@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Statuses say only what's known:** a fix skipped because its addon updated now says `untested version`, and whether
+  what it hooks is still there. `No longer fits` is kept for fixes that need a part that's gone. `Not needed` is now
+  `maybe not needed`, with a reminder to test the addon without the fix before you delete it.
+
 ## [1.0.0] - 2026-12-22
 
 ### Added

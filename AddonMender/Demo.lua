@@ -57,7 +57,7 @@ local function Snip(id, target, title, code, enabled, from)
 end
 local function Fix(id, target, title, status, version, why)
     return { id = id, target = target, title = title, status = status, version = version, why = why,
-        source = "snippet", ran = true, versionMiss = status == "nofit" or nil }
+        source = "snippet", ran = true, versionMiss = status == "untested" or nil }
 end
 
 local function Stage()
@@ -74,8 +74,9 @@ local function Stage()
         fixes = {
             Fix("autobar-poison-target", "AutoBar", "Poisons on weapons", "applied", "1.60.1.04",
                 "left-click: main hand, right-click: off hand"),
-            Fix("autobar-poison-items", "AutoBar", "Classic poisons on the poison buttons", "nofit", "1.61.0",
-                "AutoBar 1.61.0 isn't a version this fix was tested on (1.60.1.04); not applied"),
+            Fix("autobar-poison-items", "AutoBar", "Classic poisons on the poison buttons", "untested", "1.61.0",
+                "AutoBar 1.61.0 isn't a version this fix was tested on (1.60.1.04); not applied. What it hooks is "
+                    .. "still there, so it may well work: Try it"),
             Fix("auctiondb-graph-click", "AuctionDB", "No graph on Alt-click", "applied", "v2.8.3",
                 "Alt-click no longer opens the graph"),
         },
@@ -146,12 +147,12 @@ end
 local STEPS = {
     { "fixes", function() if ns.OpenOptions() then return rawget(_G, "SettingsPanel") end end, {
         "Your fixes, grouped by the addon they fix, each switched on or off on its own.",
-        "AutoBar updated to 1.61.0, which the poison-items fix wasn't tested on: it shows |cffff8040no longer fits|r "
-            .. "and isn't applied, so nothing breaks quietly.",
+        "AutoBar updated to 1.61.0, which the poison-items fix wasn't tested on: it shows |cffff8040untested version|r "
+            .. "and isn't applied, so nothing breaks quietly. |cffff8040No longer fits|r means a part it needs is gone.",
     } },
     { "retest", function() if ns.OpenOptions() then return rawget(_G, "SettingsPanel") end end, {
         "To retest it on the new version: |cffffd100Try it|r on its row (or /amend try <id>), then /reload.",
-        "It runs on that version: |cff80ff80applied|r means it fits again. Check the fix still does its job; if not, "
+        "It runs on that version: |cff80ff80applied|r means it ran. Check the fix still does its job; if not, "
             .. "switch it off and /reload.",
         "It works? |cffffd100Keep it|r (same spot, or /amend keep <id>) writes the version into the fix, so it's an "
             .. "ordinary applied fix again and copies you share carry it.",
@@ -177,7 +178,8 @@ local STEPS = {
     } },
     { "write", function() HideFrames(); ns.OpenEditor(ns.demo.snippets[4]); return rawget(_G, "AddonMenderEditor") end, {
         "Write your own: a few lines of Lua that hook the addon after it loads. List the versions you tested.",
-        "When the addon fixes it itself, the fix says |cff80ff80not needed|r, so you know it can go.",
+        "A fix can check whether the addon now does it itself: it says |cff80ff80maybe not needed|r. Test the addon without "
+            .. "it before you delete it.",
     } },
     { "start", function() HideFrames(); ns.Status(); return nil end, {
         "That's the tour. Start with /amend new to write a fix, or /amend import to paste one.",
