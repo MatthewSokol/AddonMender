@@ -64,8 +64,8 @@ local ready = false -- the saved settings are loaded; fixes added from now on ru
 
 function ns.SetStatus(fix, status, why)
     if status == "notneeded" then
-        why = (why and why .. ". " or "") .. "Only the fix's own check says so: test " .. tostring(fix.target)
-            .. " without it before you delete it"
+        why = (why and why .. ". " or "") .. "That's the fix's own check, on this character "
+            .. "and for now: test without it before you delete it"
     end
     fix.status, fix.why = status, why
 end

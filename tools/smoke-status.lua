@@ -26,7 +26,7 @@ EXPECT("unlisted version, check errors: no longer fits, no Lua error", st == "no
 EXPECT("listed version, hook gone: no longer fits", (S("gone-new")) == "nofit")
 st, why, f = S("done-new")
 EXPECT("notneeded says maybe", st == "notneeded" and ns.Line(f):find("maybe not needed", 1, true), ns.Line(f))
-EXPECT("and to test without it first", why:find("Target does it. ", 1, true) and why:find("test Target without it", 1, true), why)
+EXPECT("and to test without it first", why:find("Target does it. ", 1, true) and why:find("test without it", 1, true), why)
 EXPECT("only the listed, fitting fix ran", applied == 1, applied)
 local said = SAY("test")
 EXPECT("/amend test skips the untested one", SAID(said, "SKIP") and AddonMenderDB.lastTest.results["fits-old"] == "skip")
