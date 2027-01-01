@@ -20,3 +20,7 @@ local said = SAY("whatsnew")
 EXPECT("/amend whatsnew shows it", _G.AddonMenderWhatsNew:IsShown() and _G.AddonMenderWhatsNew.TitleText.__text:find("What's new", 1, true))
 IN_COMBAT = true
 AddonMenderDB = nil
+-- An upgrade from 1.0.0 to 1.0.1 shows 1.0.1's highlights only.
+META.AddonMender.Version = "v1.0.1"
+kind, list = ns.PopupKind(false, "1.0.0")
+EXPECT("1.0.0 to 1.0.1: only 1.0.1's highlights", kind == "whatsnew" and #list == 1 and list[1].v == "1.0.1", kind)

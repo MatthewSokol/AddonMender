@@ -5,6 +5,11 @@ local _, ns = ...
 
 -- Newest first, at most three short lines a version, from CHANGELOG.md's bold leads.
 ns.WhatsNew = {
+    { v = "1.0.1",
+        "A fix skipped after its addon updated now says \"untested version\": it may work, so Try it.",
+        "\"No longer fits\" now only means a part the fix needs is gone.",
+        "\"Not needed\" is now \"maybe not needed\": test without the fix before you delete it.",
+    },
     { v = "1.0.0",
         "Fixes for the addons you use, run after they load: their updates can't wipe them.",
         "A fix the addon has outgrown says \"no longer fits\" instead of breaking quietly.",

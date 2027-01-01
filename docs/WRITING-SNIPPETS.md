@@ -42,18 +42,19 @@ Good requests say:
 ## 4. Try it in game
 
 1. `/amend import`, paste the string, read the code in the window, then **Save and enable**.
-2. `/reload`. `/amend status` shows the fix as **applied** (or **not needed**, or why it didn't fit).
+2. `/reload`. `/amend status` shows the fix as **applied** (or **maybe not needed**, or why it didn't run).
 3. Check the problem is gone. `/amend test` runs the fix's own check.
 4. Something wrong? Copy the status line and any BugSack error back to Claude. **Not working at all?** Switch it
    off in `/amend` and `/reload`: nothing of it runs.
 5. To see what happens after the addon updates: `/amend fakever <Addon> 9.9.9`, `/reload`, and the fix should
-   say **no longer fits** instead of running. `/amend fakever <Addon> clear` undoes it.
+   say **untested version** instead of running. `/amend fakever <Addon> clear` undoes it.
 
-When the addon updates and your fix says **no longer fits**, you can retest it right away: **Try it** on its row
+When the addon updates and your fix says **untested version**, you can retest it right away: **Try it** on its row
 in `/amend` (or `/amend try <id>`), `/reload`, and check it still does its job. If it does, **Keep it** (same
 spot, or `/amend keep <id>`) writes the version into the fix. Or ask Claude to check the fix against the new
-version first; if it still works, Claude adds the version to `versions`; if the addon fixed the problem itself, the fix should
-report **not needed**, and you can delete it.
+version first; if it still works, Claude adds the version to `versions`; if the addon fixed the problem itself, the fix can
+report **maybe not needed**: test the addon without the fix, then delete it. **No longer fits** means a part the fix
+needs is gone: it has to be updated first.
 
 ## 5. CLAUDE.md for your fixes folder
 
@@ -71,10 +72,10 @@ fixes has loaded. Addon Mender's API: AddonMender.AddFix({ id, target, title, ve
   Write id, target and title as plain strings (snippet-string.js reads them).
 - versions: the exact version in the target's .toc, or a prefix like "1.60.*" only if you checked those versions.
 - fits(): return false, "why" unless every global, table and function the fix touches exists with the shape
-  you expect. Never assume.
+  you expect. Never assume. It also runs on versions you didn't list, so it only looks and changes nothing.
 - apply(fix): hook, don't replace. Prefer hooksecurefunc on the addon's own tables (a post-hook). Wrap a
   function only when you must change what it does, and keep the original callable. Return "applied", or
-  "notneeded" when the addon already behaves right (so the fix retires itself). For work that finishes later
+  "notneeded" only when you checked the behaviour itself (not a version number) and the addon already does it. For work that finishes later
   (the addon builds things at login), hook that moment, return nil and call AddonMender.SetStatus(fix, ...).
 - verify(fix): a cheap check that the effect is in place, returning ok, "detail".
 - Keep it small: tens of lines, not hundreds. Never copy large parts of the addon's code (its license is its

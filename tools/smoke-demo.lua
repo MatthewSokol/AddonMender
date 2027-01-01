@@ -7,7 +7,7 @@ local said = SAY("demo")
 EXPECT("tour starts", ns.demo and ns.demo.step == 1)
 EXPECT("tour lines print with logging off", SAID(said, "grouped by the addon they fix"))
 EXPECT("demo snippets listed", #ns.Snippets() == 4 and ns.Snippets() ~= real)
-EXPECT("demo fixes listed", #ns.Fixes() == 3 and ns.Fixes()[2].status == "nofit")
+EXPECT("demo fixes listed", #ns.Fixes() == 3 and ns.Fixes()[2].status == "untested")
 EXPECT("tour panel shows 1/7", _G.AddonMenderTour:IsShown() and _G.AddonMenderTour.count.__text == "1/7")
 for _, step in ipairs({ "retest", "share", "import", "update", "write", "start" }) do
   said = SAY("demo next")

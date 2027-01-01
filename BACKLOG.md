@@ -16,8 +16,9 @@ Levels: P0 fire, P1 blocker, P2 this cycle, P3 nice to have, P4 if it fits, P5+ 
 
 ## Other
 
-7. P1 **Screenshot sitting booked Thu 2026-12-31 10:45:** share.png (the Share menu, new) and the update.png retake
-   ("Replace and enable" overflowed its button; fixed in code). Checklist: https://claude.ai/artifact/UXcsjKANQtwKY3EQewFiW5
+7. P3 **share.png** (the Share menu): at the next sitting, `/amend demo shots`, `/amend demo fixes`, click Share on a row.
+   The 2026-12-31 shot showed the user's private fixes, so it isn't used. New update.png and settings.png from that
+   sitting are in docs/screenshots; upload them to CurseForge with the release that has the new statuses.
 8. P3 Scan: also list which addons' globals a fix touches besides its target.
 9. P4 **Perf: a 305 ms frame charged to AddonMender** (once, 2026-12-21 16:27, LagLens snapshot #197; Perf Tuning's
    plan). Suspect: the private snippet autobar-least-first (hook on AutoBarButton:SetupAttributes reading bag
@@ -34,3 +35,7 @@ Levels: P0 fire, P1 blocker, P2 this cycle, P3 nice to have, P4 if it fits, P5+ 
     it). A CurseForge change: goes through the approval checklist.
 12. P3 **GIF:** a short clip from the editor to "applied", for the description and gallery (next screenshot sitting).
 13. P3 **Wago and WoWInterface listings** (categories already in docs/listing.md).
+14. P3 Fingerprints at every login: Snippets.lua hashes every saved fix at load, an estimated 0.1 to 0.5 s with the new
+   performance fixes in. Compute it only when the prompt, the list or an export needs it (Perf Tuning).
+15. P4 Settings opened in a fight: OpenOptions doesn't check for combat; open it when the fight ends, and still return
+   true, because Slash.lua and Demo.lua use the answer (Perf Tuning).
