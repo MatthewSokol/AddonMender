@@ -162,7 +162,7 @@ local STEPS = {
         "Or send it in game: |cffffd100Share|r on a fix (in the list or the editor), or |cffffd100Share all|r at the "
             .. "top, then pick Party, Raid, Guild, your Target or Whisper. Also /amend share <id>||all <where>.",
         "They need Addon Mender; its Receive shared fixes setting decides who they take fixes from. They see the "
-            .. "code before anything is saved: next step. (Nothing is sent in the demo.)",
+            .. "code before anything is saved: next step. (The menu opens in the demo too, but sends nothing.)",
     } },
     { "import", function() HideFrames(); ns.ShowImport(Incoming(), "a guildmate"); return rawget(_G, "AddonMenderImport") end, {
         "A fix someone sent you. Nothing runs by itself: you see all its code, who sent it and its fingerprint.",

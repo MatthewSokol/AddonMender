@@ -158,6 +158,10 @@ function ns.SendSnippet(s, channel, target) return ns.SendSnippets({ s }, channe
 
 -- Where a share can go right now: the share menu and its tests. Each: { text, disabled, channel, target }.
 function ns.ShareChoices()
+    if ns.demo then -- every way at once, and never a real name
+        return { { text = "Party" }, { text = "Raid" }, { text = "Guild" }, { text = "Target (a friendly player)" },
+            { text = "Whisper..." } }
+    end
     local inGroup = IsInGroup and IsInGroup() or (GetNumPartyMembers and GetNumPartyMembers() > 0)
     local inRaid = IsInRaid and IsInRaid() or (GetNumRaidMembers and GetNumRaidMembers() > 0)
     local inGuild = IsInGuild and IsInGuild()
@@ -195,8 +199,8 @@ StaticPopupDialogs.ADDONMENDER_WHISPER = {
 -- The Share button's menu: list is the snippets to send, label names them in the menu's title.
 local menu
 function ns.ShareMenu(anchor, list, label)
-    if ns.DemoRefuses() then return end
     if #list == 0 then ns.Print("no snippets to share."); return end
+    local demo = ns.demo ~= nil -- the menu opens in the demo, but its made-up fixes are never sent, not even after it
     menu = menu or CreateFrame("Frame", "AddonMenderShareMenu", UIParent, "UIDropDownMenuTemplate")
     UIDropDownMenu_Initialize(menu, function(_, level)
         local info = UIDropDownMenu_CreateInfo()
@@ -206,7 +210,9 @@ function ns.ShareMenu(anchor, list, label)
             info = UIDropDownMenu_CreateInfo()
             info.text, info.disabled, info.notCheckable = c.text, c.disabled, true
             info.func = function()
-                if c.channel == "WHISPER" and not c.target then
+                if demo then
+                    ns.Print("Not in demo mode: nothing is sent.")
+                elseif c.channel == "WHISPER" and not c.target then
                     StaticPopup_Show("ADDONMENDER_WHISPER", label, nil, list)
                 else
                     ns.SendSnippets(list, c.channel, c.target)
