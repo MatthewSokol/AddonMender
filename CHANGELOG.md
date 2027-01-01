@@ -2,12 +2,18 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2027-01-01
+
 ### Changed
 
 - **Statuses say only what's known:** a fix skipped because its addon updated now says `untested version`, and whether
   what it hooks is still there. `No longer fits` is kept for fixes that need a part that's gone. `Not needed` is now
   `maybe not needed`, with a reminder to test the addon without the fix before you delete it.
 - **The Share menu opens in the demo**, so you can see who you can send a fix to. Nothing is sent.
+
+### Known issues
+
+- The Share menu in the demo passes its tests but hasn't been tried in the game yet.
 
 ## [1.0.0] - 2026-12-22
 

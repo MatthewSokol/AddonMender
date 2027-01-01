@@ -13,8 +13,9 @@ loads, without touching its files, so updating the addon can't wipe your fix.
 
 - **Your fix outlives the addon's updates**, because it never edits the addon's files.
 - **It knows when a fix is out of date.** A fix lists the versions it was tested on. On a new version it's
-  skipped and you're told (`no longer fits`), and **Try it** / **Keep it** let you check it and carry it over.
-- **It knows when a fix is done.** When the addon fixes the problem itself, the fix says `not needed`.
+  skipped and you're told (`untested version`, or `no longer fits` if a part it needs is gone), and **Try it** / **Keep it** let you check it and carry it over.
+- **It tells you when a fix may be done.** A fix can check whether the addon now does the job itself, and says
+  `maybe not needed`, so you know to test without it.
 - **Sharing fixes is safe by design.** Nothing you're sent runs by itself: you see the whole code, who sent it, its
   fingerprint and a scan of what it calls, then choose. A new copy of a fix shows what changed, line by line.
 - **Made for fixes written with an AI agent:** a guide and a ready `CLAUDE.md` let Claude Code read the broken addon
